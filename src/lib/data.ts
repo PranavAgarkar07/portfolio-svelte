@@ -38,9 +38,8 @@ export const portfolioData = {
     avatar: avatar, // Asset path
   },
   about: {
-    bio: "3rd Year B.Tech CSE student (9.0 CGPA) at Walchand Institute of Technology, Solapur. I build production-grade systems with Go, Django, and modern frontend frameworks. From zero-knowledge encrypted task APIs to offline P2P file transfer with AES-256-GCM and auto-discovery — I engineer secure, real-world solutions. AICTE internship in Generative AI & Agentic Systems (2026). Open to internships and early-career SDE roles across India.",
+    bio: "3rd Year B.Tech CSE student at Walchand Institute of Technology, Solapur. I build production-grade systems with Go, Django, and modern frontend frameworks. From zero-knowledge encrypted task APIs to offline P2P file transfer with AES-256-GCM and auto-discovery — I engineer secure, real-world solutions. AICTE internship in Generative AI & Agentic Systems (2026). Open to internships and early-career SDE roles across India.",
     stats: [
-      { label: "CGPA", value: "9.0 / 10" },
       { label: "GRADUATION", value: "May 2028" },
       { label: "FOCUS", value: "Systems + Web" },
       { label: "LOCATION", value: "Solapur / Remote" },
