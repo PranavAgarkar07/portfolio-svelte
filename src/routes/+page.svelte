@@ -378,43 +378,7 @@
 <Footer {profile} />
 
 <style>
-    /* ─── CONTACT EMAIL ROW ─── */
-    .contact-email-row {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        min-width: 0;
-    }
-    .contact-email-row .contact-email-cta {
-        width: 100%;
-        min-width: 0;
-    }
-    .copy-email-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        align-self: flex-end;
-        gap: 0.35rem;
-        min-height: 34px;
-        padding: 0 0.8rem;
-        background: transparent;
-        border: 1px solid var(--grid-line);
-        color: var(--text-secondary);
-        font-family: var(--font-body);
-        font-size: 0.65rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: border-color 0.2s, color 0.2s, background 0.2s;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-    .copy-email-btn:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-    }
-    .copy-email-btn svg {
-        stroke: currentColor;
-    }
+    /* Contact email row + copy button styles live in the global stylesheet
+       (static/styles.css) so the card renders correctly even if this
+       page's scoped stylesheet chunk fails to load. */
 </style>
