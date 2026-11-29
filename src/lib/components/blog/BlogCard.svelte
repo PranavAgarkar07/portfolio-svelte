@@ -177,6 +177,7 @@
     margin: 0 0 0.9rem;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -198,31 +199,9 @@
     opacity: 0.4;
   }
 
-  /* ── Featured (first post): horizontal split on wide screens ── */
-  @media (min-width: 700px) {
-    .blog-card.featured {
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-    }
-    .blog-card.featured .card-image {
-      aspect-ratio: auto;
-      height: 100%;
-      min-height: 240px;
-      border-bottom: none;
-      border-right: 1px solid var(--border-color);
-    }
-    .blog-card.featured .card-body {
-      padding: 1.75rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .blog-card.featured .card-title {
-      font-size: 1.5rem;
-    }
-    .blog-card.featured .card-excerpt {
-      -webkit-line-clamp: 3;
-    }
+  /* ── Featured (first post): subtle accent highlight while keeping card symmetry ── */
+  .blog-card.featured {
+    border-left-color: var(--accent);
   }
 
   @media (prefers-reduced-motion: reduce) {

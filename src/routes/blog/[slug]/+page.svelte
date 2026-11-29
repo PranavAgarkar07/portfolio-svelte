@@ -162,8 +162,10 @@
           {/if}
           <h1 class="post-title">{post.title}</h1>
           <div class="post-meta">
-            <span class="meta-author">{post.author_name}</span>
-            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            {#if post.author_name}
+              <span class="meta-author">{post.author_name}</span>
+              <span class="meta-sep" aria-hidden="true">&middot;</span>
+            {/if}
             <time>{formatDate(post.published_at || post.created_at)}</time>
             <span class="meta-sep" aria-hidden="true">&middot;</span>
             <span>{readingTime(post.content_md)}</span>

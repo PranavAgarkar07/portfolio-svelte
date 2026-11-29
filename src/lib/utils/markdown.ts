@@ -36,9 +36,12 @@ export function renderMarkdown(md: string): string {
 
   html = html.replace(/^> (.+)$/gm, '<blockquote><p>$1</p></blockquote>');
 
-  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
-  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
-  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+  // Heading ids must match extractHeadings() so the table of contents can
+  // scroll to them. Both run the same slug rule over the raw heading text.
+  html = html.replace(/^(#{1,3}) (.+)$/gm, (_, hashes: string, text: string) => {
+    const level = hashes.length;
+    return `<h${level} id="${slugify(text)}">${text}</h${level}>`;
+  });
 
   html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
@@ -86,7 +89,15 @@ export function renderMarkdown(md: string): string {
   html = html.replace(/<blockquote>\s*<p>/g, '<blockquote><p>');
   html = html.replace(/<\/p>\s*<\/blockquote>/g, '</p></blockquote>');
 
-  return '<p>' + sanitizeHtml(html) + '</p>';
+  // Splitting on blank lines leaves a stray </p> after block elements, and the
+  // wrapper below would otherwise open a <p> in front of a heading. Both are
+  // invalid nesting, so normalise the edges before wrapping.
+  html = html.replace(/<\/(h[1-3]|ul|ol|table|blockquote|pre)><\/p>/g, '</$1>');
+
+  const opensWithBlock = /^<(h[1-3]|ul|ol|table|blockquote|pre|img|hr)\b/.test(html);
+  const closesWithBlock = /<\/(h[1-3]|ul|ol|table|blockquote|pre)>$/.test(html.trim());
+
+  return sanitizeHtml(`${opensWithBlock ? '' : '<p>'}${html}${closesWithBlock ? '' : '</p>'}`);
 }
 
 /**
@@ -116,6 +127,13 @@ export function readingTime(md: string): string {
   const words = md.split(/\s+/).length;
   const min = Math.max(1, Math.round(words / 200));
   return `${min} min read`;
+}
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 }
 
 export function extractHeadings(md: string): Array<{ level: number; text: string; id: string }> {
