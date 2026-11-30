@@ -34,6 +34,12 @@ export const portfolioData = {
         label: "RESUME",
         icon: "file",
       },
+      {
+        name: "WhatsApp",
+        url: "https://wa.me/?text=Check%20out%20my%20portfolio%3A%20https%3A%2F%2Fpranavagarkar07.github.io%2Fportfolio-svelte%2F",
+        label: "WhatsApp",
+        icon: "whatsapp",
+      },
     ],
     avatar: avatar, // Asset path
   },
