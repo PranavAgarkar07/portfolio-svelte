@@ -25,6 +25,7 @@
             GitHub: "github",
             LinkedIn: "linkedin",
             Email: "envelope",
+            WhatsApp: "whatsapp",
         };
         return map[name] || "envelope";
     }
@@ -43,7 +44,7 @@
                             target="_blank"
                             aria-label={social.name}
                             rel="noopener"
-                            class="footer-social-icon"
+                            class={`footer-social-icon ${social.name === "WhatsApp" && "whatsapp"}`.trim()}
                         >
                             <Icon name={iconFor(social.name) as IconName} size={18} />
                         </a>
@@ -182,6 +183,16 @@
         border-color: var(--accent);
         color: var(--accent);
         background: rgba(255, 68, 0, 0.06);
+    }
+
+    .footer-social-icon.whatsapp {
+        color: #25d366;
+    }
+
+    .footer-social-icon.whatsapp:hover {
+        border-color: #25d366;
+        color: #25d366;
+        background: rgba(37, 211, 102, 0.08);
     }
 
     .footer-section.info p {

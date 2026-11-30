@@ -60,11 +60,16 @@ Namecheap (`.me` + SSL), Name.com, and `.TECH` each offer one year free. A custo
 
 The Pack includes a free **[GH-900](https://learn.microsoft.com/en-us/credentials/certifications/github-foundations/)** exam voucher on the [certification experience page](https://education.github.com/experiences/foundations_certificate) **while supplies last**. Claim it as soon as you are verified — the exam is 100 minutes (Pearson VUE, 700/1000 to pass, revised January 2026) and never expires.
 
+> **Exam fee in India:** ~~₹3,691 INR*~~ → **₹0 (Free)** with the Student Pack voucher ($99 USD global base price; *excluding applicable GST/taxes).
+
 ![GitHub Foundations Certification offer page showing free benefits and Beginner level](/images/blog/github-foundations-cert.webp)
 
 ## How to apply (and pass verification)
 
-Before starting, open **Settings → Billing and licensing → Payment information** and make sure your **billing name matches the exact name printed on your student document**. Mismatched names are the #1 reason automated checks reject applications.
+Before starting, do two things in your GitHub Settings:
+
+- **Enable Two-Factor Authentication (2FA):** Turn on 2FA under **Settings → Password and authentication** (authenticator app or passkey) — GitHub requires 2FA for Education benefits and account security.
+- **Update billing & residential details:** Open **Settings → Billing and licensing → Payment information**, add your **residential address**, and make sure your **billing name matches the exact name printed on your student document**. Mismatched names are the #1 reason automated checks reject applications.
 
 ![GitHub Settings sidebar highlighting Billing and licensing and Payment information](/images/blog/github-billing-info.webp)
 
@@ -74,7 +79,7 @@ Before starting, open **Settings → Billing and licensing → Payment informati
 ![GitHub Education Benefits page with the Start an application button](/images/blog/github-education-start.webp)
 
 - **3. Fill in your details:** Select **Student**, enter your college's full name, and select or add your academic email.
-- **4. Share your college location:** Click **Share Location** while physically on campus, then click **Continue** to upload proof of enrolment.
+- **4. Share your college campus location:** Click **Share Location** while **physically on your college campus** so your browser location matches your college's coordinates (applying from home often fails location verification), then click **Continue** to upload proof of enrolment.
 
 ![Education Benefits Application modal showing role selection, school name, email address, and the Share Location and Continue buttons](/images/blog/github-education-application.webp)
 
