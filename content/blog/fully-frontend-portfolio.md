@@ -2,7 +2,7 @@
 title: "Building a Fully Frontend Portfolio"
 slug: fully-frontend-portfolio
 date: 2026-11-09
-summary: "How I migrated my portfolio to a static-only stack on GitHub Pages — markdown + JSON content, no backend server."
+summary: "How I migrated my portfolio to a static-only stack on GitHub Pages: markdown + JSON content, no backend server."
 tags: ["svelte", "static", "portfolio"]
 published: true
 cover: "/images/blog/fullyStatic.png"
@@ -27,4 +27,4 @@ The previous stack had a Go Fiber backend on Render (sleeping after 15 minutes),
 
 ## Build pipeline
 
-A small Node script (`scripts/build-content.js`) parses markdown frontmatter and emits `src/data/blog.json` and `src/data/certs.json`. Svelte components import these JSON files directly — no API calls, no backend.
+A small Node script (`scripts/build-content.js`) parses markdown frontmatter and emits `src/data/blog.json` and `src/data/certs.json`. Svelte components import these JSON files directly, with no API calls and no backend.

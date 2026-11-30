@@ -11,7 +11,7 @@ cover: "/images/blog/github-student-pack.webp"
 
 ## Eighty offers, six decisions
 
-The [GitHub Student Developer Pack](https://education.github.com/pack) bundles around eighty free and discounted developer tools for enrolled degree or diploma students. Most guides treat it like a checklist — eighty entries, three bullets each — so you read four and claim nothing.
+The [GitHub Student Developer Pack](https://education.github.com/pack) bundles around eighty free and discounted developer tools for enrolled degree or diploma students. Most guides treat it like a checklist (eighty entries, three bullets each), so you read four and claim nothing.
 
 You do not need eighty tools. You need six. The rest are either irrelevant at your stage or a distraction.
 
@@ -28,11 +28,11 @@ You do not need eighty tools. You need six. The rest are either irrelevant at yo
 
 ## 1. Copilot Student
 
-Unlimited code completions, a monthly allowance of GitHub AI Credits, and chat/agent usage with automatic model selection — claimed in one click with no partner redirect or card. Use it to explain unfamiliar code, write test cases, and draft boilerplate you already understand.
+Unlimited code completions, a monthly allowance of GitHub AI Credits, and chat/agent usage with automatic model selection, all claimed in one click with no partner redirect or card. Use it to explain unfamiliar code, write test cases, and draft boilerplate you already understand.
 
 ## 2. GitHub Pro
 
-Gives you 3,000 Actions minutes/month, 180 Codespaces core-hours, 20 GB storage, and team controls like protected branches and code owners. The free tier already covers unlimited private repos and 2,000 Actions minutes, so Pro upgrades quantities rather than capabilities — still worth claiming for CI-heavy repos.
+Gives you 3,000 Actions minutes/month, 180 Codespaces core-hours, 20 GB storage, and team controls like protected branches and code owners. The free tier already covers unlimited private repos and 2,000 Actions minutes, so Pro upgrades quantities rather than capabilities, though it is still worth claiming for CI-heavy repos.
 
 ## 3. JetBrains
 
@@ -48,7 +48,7 @@ $100 credit across 25+ services with no credit card required. It expires in 12 m
 
 ## 6. A domain
 
-Namecheap (`.me` + SSL), Name.com, and `.TECH` each offer one year free. A custom domain makes a portfolio look finished, but check renewal prices before claiming — a portfolio that expires in month thirteen is worse than a free subdomain.
+Namecheap (`.me` + SSL), Name.com, and `.TECH` each offer one year free. A custom domain makes a portfolio look finished, but check renewal prices before claiming: a portfolio that expires in month thirteen is worse than a free subdomain.
 
 ## Three to skip
 
@@ -58,7 +58,7 @@ Namecheap (`.me` + SSL), Name.com, and `.TECH` each offer one year free. A custo
 
 ## The certification, briefly
 
-The Pack includes a free **[GH-900](https://learn.microsoft.com/en-us/credentials/certifications/github-foundations/)** exam voucher on the [certification experience page](https://education.github.com/experiences/foundations_certificate) **while supplies last**. Claim it as soon as you are verified — the exam is 100 minutes (Pearson VUE, 700/1000 to pass, revised January 2026) and never expires.
+The Pack includes a free **[GH-900](https://learn.microsoft.com/en-us/credentials/certifications/github-foundations/)** exam voucher on the [certification experience page](https://education.github.com/experiences/foundations_certificate) **while supplies last**. Claim it as soon as you are verified. The exam is 100 minutes (Pearson VUE, 700/1000 to pass, revised January 2026) and never expires.
 
 > **Exam fee in India:** ~~₹3,691 INR*~~ → **₹0 (Free)** with the Student Pack voucher ($99 USD global base price; *excluding applicable GST/taxes).
 
@@ -68,7 +68,7 @@ The Pack includes a free **[GH-900](https://learn.microsoft.com/en-us/credential
 
 Before starting, do two things in your GitHub Settings:
 
-- **Enable Two-Factor Authentication (2FA):** Turn on 2FA under **Settings → Password and authentication** (authenticator app or passkey) — GitHub requires 2FA for Education benefits and account security.
+- **Enable Two-Factor Authentication (2FA):** Turn on 2FA under **Settings → Password and authentication** (authenticator app or passkey), as GitHub requires 2FA for Education benefits and account security.
 - **Update billing & residential details:** Open **Settings → Billing and licensing → Payment information**, add your **residential address**, and make sure your **billing name matches the exact name printed on your student document**. Mismatched names are the #1 reason automated checks reject applications.
 
 ![GitHub Settings sidebar highlighting Billing and licensing and Payment information](/images/blog/github-billing-info.webp)
@@ -89,6 +89,6 @@ Before starting, do two things in your GitHub Settings:
 - **Current semester fees receipt** or **admission receipt**
 - **Bonafide / enrolment letter** or **official transcript** with dates clearly legible
 
-Photograph the document flat in good light — no glare, no cropped edges — and apply weeks before you actually need the tools, as manual reviews can take anywhere from minutes to a few weeks. Also note that some third-party partner offers still require an international card (which can fail on Indian debit cards under RBI e-mandate rules); skip those and stick to the core six.
+Photograph the document flat in good light (no glare, no cropped edges) and apply weeks before you actually need the tools, as manual reviews can take anywhere from minutes to a few weeks. Also note that some third-party partner offers still require an international card (which can fail on Indian debit cards under RBI e-mandate rules); skip those and stick to the core six.
 
 Claim six. Build one thing. That is the whole strategy.
