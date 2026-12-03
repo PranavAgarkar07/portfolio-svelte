@@ -56,7 +56,7 @@
         // No-op: all below-fold data was backend-dependent.
     }
 
-    const siteUrl = "https://pranavagarkar07.github.io/portfolio-svelte/";
+    const siteUrl = "https://agarkar.tech/";
     const pageTitle = `${profile.name} | ${profile.role}`;
     const pageDescription = `${profile.tagline} Experienced in building secure, scalable applications with Django, React, Svelte, and Go.`;
     const pageKeywords =

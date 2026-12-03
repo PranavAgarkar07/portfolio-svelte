@@ -11,4 +11,4 @@ Disallow: /
 User-agent: CCBot
 Disallow: /
 
-Sitemap: https://pranavagarkar07.github.io/portfolio-svelte/sitemap.xml
+Sitemap: https://agarkar.tech/sitemap.xml

@@ -10,7 +10,7 @@
 	let enableAnimations = $state(false);
 	let themeLabel = $derived($theme === 'dark' ? 'DARK' : 'LIGHT');
 
-	const siteUrl = "https://pranavagarkar07.github.io/portfolio-svelte/";
+	const siteUrl = "https://agarkar.tech/";
 
 	let countryOptions = [
 		{ value: 'us', label: 'United States' },

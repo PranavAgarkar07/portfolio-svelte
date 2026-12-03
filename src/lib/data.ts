@@ -36,7 +36,7 @@ export const portfolioData = {
       },
       {
         name: "WhatsApp",
-        url: "https://wa.me/?text=Check%20out%20my%20portfolio%3A%20https%3A%2F%2Fpranavagarkar07.github.io%2Fportfolio-svelte%2F",
+        url: "https://wa.me/?text=Check%20out%20my%20portfolio%3A%20https%3A%2F%2Fagarkar.tech%2F",
         label: "WhatsApp",
         icon: "whatsapp",
       },

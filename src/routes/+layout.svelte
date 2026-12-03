@@ -228,15 +228,15 @@
     <meta name="author" content="Pranav Agarkar" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#030405" />
-    <link rel="canonical" href="https://pranavagarkar07.github.io/portfolio-svelte/" />
-    <link rel="sitemap" type="application/xml" href="https://pranavagarkar07.github.io/portfolio-svelte/sitemap.xml" />
+    <link rel="canonical" href="https://agarkar.tech/" />
+    <link rel="sitemap" type="application/xml" href="https://agarkar.tech/sitemap.xml" />
 
     <!-- Open Graph (Facebook, LinkedIn, WhatsApp previews) -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://pranavagarkar07.github.io/portfolio-svelte/" />
+    <meta property="og:url" content="https://agarkar.tech/" />
     <meta property="og:title" content="Pranav Agarkar | Fullstack Developer" />
     <meta property="og:description" content="Fullstack Developer specializing in Django, React, Svelte, and Go. Explore my projects, skills, and contact info." />
-    <meta property="og:image" content="https://pranavagarkar07.github.io/portfolio-svelte/og-image.png" />
+    <meta property="og:image" content="https://agarkar.tech/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
@@ -246,17 +246,17 @@
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://pranavagarkar07.github.io/portfolio-svelte/" />
+    <meta name="twitter:url" content="https://agarkar.tech/" />
     <meta name="twitter:title" content="Pranav Agarkar | Fullstack Developer" />
     <meta name="twitter:description" content="Fullstack Developer specializing in Django, React, Svelte, and Go. Explore my projects, skills, and contact info." />
-    <meta name="twitter:image" content="https://pranavagarkar07.github.io/portfolio-svelte/og-image.png" />
+    <meta name="twitter:image" content="https://agarkar.tech/og-image.png" />
 
     <!-- JSON-LD Structured Data (Person Schema) -->
     {@html `<script type="application/ld+json">${JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Pranav Agarkar",
-        "url": "https://pranavagarkar07.github.io/portfolio-svelte/",
+        "url": "https://agarkar.tech/",
         "jobTitle": "Fullstack Developer",
         "description": "B.Tech CSE student building production-grade systems with Go, Django, and modern frontend frameworks.",
         "knowsAbout": ["Django", "React", "Svelte", "SvelteKit", "Go", "Python", "JavaScript", "TypeScript", "PostgreSQL", "P2P Networking", "Machine Learning"],
