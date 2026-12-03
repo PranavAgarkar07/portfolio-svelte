@@ -6,7 +6,7 @@ export const portfolioData = {
         name: "Pranav Agarkar",
     role: "Fullstack Developer",
     tagline:
-        "B.Tech CSE student building production-grade systems — P2P networking tools, encrypted APIs, and ML-powered dashboards. Seeking internships & early-career SDE roles.",
+        "B.Tech CSE student building production-grade systems: P2P networking tools, encrypted APIs, and ML-powered dashboards. Seeking internships & early-career SDE roles.",
     location: "Solapur, India",
     status: "Seeking Internships & SDE Roles",
     socials: [
@@ -44,7 +44,7 @@ export const portfolioData = {
     avatar: avatar, // Asset path
   },
   about: {
-    bio: "3rd Year B.Tech CSE student at Walchand Institute of Technology, Solapur. I build production-grade systems with Go, Django, and modern frontend frameworks. From zero-knowledge encrypted task APIs to offline P2P file transfer with AES-256-GCM and auto-discovery — I engineer secure, real-world solutions. AICTE internship in Generative AI & Agentic Systems (2026). Open to internships and early-career SDE roles across India.",
+    bio: "3rd Year B.Tech CSE student at Walchand Institute of Technology, Solapur. I build production-grade systems with Go, Django, and modern frontend frameworks. From zero-knowledge encrypted task APIs to offline P2P file transfer with AES-256-GCM and auto-discovery, I engineer secure, real-world solutions. AICTE internship in Generative AI & Agentic Systems (2026). Open to internships and early-career SDE roles across India.",
     stats: [
       { label: "GRADUATION", value: "May 2028" },
       { label: "FOCUS", value: "Systems + Web" },
@@ -91,7 +91,7 @@ export const portfolioData = {
     {
       name: "BeamSync",
       description:
-        "Offline P2P file transfer tool with zero-config auto-discovery and QR pairing. Encrypts data with AES-256-GCM — no cloud, no accounts. Built with Go and Wails. 32 GitHub stars from developers who use it for air-gapped transfers.",
+        "Offline P2P file transfer tool with zero-config auto-discovery and QR pairing. Encrypts data with AES-256-GCM (no cloud, no accounts). Built with Go and Wails. 32 GitHub stars from developers who use it for air-gapped transfers.",
       featured: true,
       seriesTag: "BeamSync Ecosystem",
       githubStars: 32,
@@ -131,7 +131,7 @@ export const portfolioData = {
     {
       name: "TaskVault Lite",
       description:
-        "Encrypted task manager with JWT/OAuth authentication and AES-128-CBC encryption — 1,247 req/min throughput. Replaced manual tracking workflows with a secure API-first system. Built with Django REST Framework and React.",
+        "Encrypted task manager with JWT/OAuth authentication and AES-128-CBC encryption, achieving 1,247 req/min throughput. Replaced manual tracking workflows with a secure API-first system. Built with Django REST Framework and React.",
       images: [
         {
           src: "images/taskvault/HomepageSS.webp",
@@ -211,7 +211,7 @@ export const portfolioData = {
     {
       name: "BeamSync Mobile",
       description:
-        "Android companion that extends the BeamSync ecosystem to mobile — scan a QR code to pair, transfer files at LAN speed with real-time progress tracking. Built with Kotlin, Jetpack Compose, and Material Design 3.",
+        "Android companion that extends the BeamSync ecosystem to mobile: scan a QR code to pair, transfer files at LAN speed with real-time progress tracking. Built with Kotlin, Jetpack Compose, and Material Design 3.",
       seriesTag: "BeamSync Ecosystem",
       githubStars: 6,
       images: [

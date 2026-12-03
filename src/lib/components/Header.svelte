@@ -4,6 +4,7 @@
     import { onMount, tick } from "svelte";
     import { base } from "$app/paths";
     import { goto, afterNavigate } from "$app/navigation";
+    import { page } from "$app/stores";
     import { event } from "$lib/analytics";
 
     function navigateToSection(id: string) {
@@ -46,6 +47,8 @@
 
     let isDark = $derived($theme === "dark");
 
+    let onBlogPage = $derived($page.url.pathname.startsWith(`${base}/blog`));
+
     // Scroll-spy: only the 5 nav sections compete, and only one can win at a
     // time (narrow active band near viewport top). Re-bound on every
     // navigation because Header persists across routes in the root layout.
@@ -55,6 +58,8 @@
     function refreshSpy() {
         spyObserver?.disconnect();
         activeSection = "";
+        // Blog pages have no spy sections — only the Blog link highlights.
+        if (onBlogPage) return;
         const targets = spyIds
             .map((id) => document.getElementById(id))
             .filter((el): el is HTMLElement => el !== null);
@@ -192,6 +197,14 @@
                     >
                 </li>
             {/each}
+            <li class="nav-blog-li">
+                <a
+                    href="{base}/blog/"
+                    class="nav-blog-link"
+                    class:active-section={onBlogPage}
+                    onclick={closeMenu}>Blog</a
+                >
+            </li>
             <li class="nav-resume-li mobile-only">
                 <button
                     class="nav-link-btn"
@@ -305,7 +318,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        gap: 1rem;
+        gap: 2.5rem;
     }
 
     .logo {
@@ -329,7 +342,7 @@
 
     .nav-links {
         display: flex;
-        gap: 2rem;
+        gap: 1.25rem;
         list-style: none;
         align-items: center;
     }

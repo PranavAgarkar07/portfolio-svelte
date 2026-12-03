@@ -223,7 +223,7 @@
 
     <!-- Primary Meta -->
     <title>Pranav Agarkar | Fullstack Developer</title>
-    <meta name="description" content="Portfolio of Pranav Agarkar — Fullstack Developer specializing in Django, React, Svelte, and Go. Building fast, modern web apps." />
+    <meta name="description" content="Portfolio of Pranav Agarkar | Fullstack Developer specializing in Django, React, Svelte, and Go. Building fast, modern web apps." />
     <meta name="keywords" content="Pranav Agarkar, Fullstack Developer, Django, React, Svelte, Go, SvelteKit, portfolio, web developer, India" />
     <meta name="author" content="Pranav Agarkar" />
     <meta name="robots" content="index, follow" />
@@ -240,7 +240,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="Pranav Agarkar — Fullstack Developer Portfolio" />
+    <meta property="og:image:alt" content="Pranav Agarkar | Fullstack Developer Portfolio" />
     <meta property="og:site_name" content="Pranav Agarkar Portfolio" />
     <meta property="og:locale" content="en_US" />
 

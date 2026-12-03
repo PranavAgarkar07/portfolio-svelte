@@ -68,7 +68,7 @@
         submitting = true;
         errorMsg = "";
 
-        const subject = encodeURIComponent(`Portfolio Contact — ${topic}`);
+        const subject = encodeURIComponent(`Portfolio Contact: ${topic}`);
         const body = encodeURIComponent(
             `Name: ${name.trim()}\nEmail: ${email.trim()}\nTopic: ${topic}\n\n${message.trim()}`
         );

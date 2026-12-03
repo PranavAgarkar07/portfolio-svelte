@@ -1,51 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
-  <rect width="1200" height="630" fill="#030405"/>
-  <rect width="1200" height="630" fill="url(#ogrid)" opacity="0.08"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
   <defs>
-    <pattern id="ogrid" width="30" height="30" patternUnits="userSpaceOnUse">
-      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#ff4400" stroke-width="0.3"/>
+    <!-- Bottom-left dot matrix -->
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#c4c7be"/>
     </pattern>
   </defs>
-  <rect x="40" y="40" width="1120" height="550" rx="0" stroke="#ff4400" stroke-width="2" opacity="0.3"/>
-  <rect x="40" y="40" width="1120" height="80" rx="0" fill="#ff4400" fill-opacity="0.08"/>
-  <rect x="40" y="120" width="1120" height="2" fill="#ff4400" opacity="0.4"/>
-  <text x="60" y="90" font-family="monospace" font-size="24" fill="#ff4400" font-weight="bold" letter-spacing="4">PRANAV AGARKAR // FULLSTACK DEVELOPER</text>
-  <rect x="60" y="160" width="3" height="120" fill="#ff4400"/>
-  <text x="80" y="195" font-family="monospace" font-size="48" fill="#f0f2f5" font-weight="bold" letter-spacing="2">Building secure, scalable</text>
-  <text x="80" y="255" font-family="monospace" font-size="48" fill="#f0f2f5" font-weight="bold" letter-spacing="2">applications from frontend to backend.</text>
-  <rect x="80" y="290" width="120" height="2" fill="rgba(255,255,255,0.1)"/>
-  <text x="80" y="320" font-family="monospace" font-size="16" fill="#94a3b8" letter-spacing="1">Python  Go  Svelte  React  Django  Docker</text>
-  <rect x="80" y="360" width="500" height="1" fill="rgba(255,255,255,0.06)"/>
-  <rect x="80" y="380" width="200" height="40" rx="0" stroke="#ff4400" stroke-width="1.5" fill="transparent"/>
-  <text x="88" y="405" font-family="monospace" font-size="14" fill="#ff4400" letter-spacing="2">pranavagarkar07.github.io</text>
-  <rect x="80" y="440" width="250" height="80" rx="0" stroke="rgba(255,68,0,0.3)" stroke-width="1" fill="rgba(255,68,0,0.05)"/>
-  <text x="95" y="465" font-family="monospace" font-size="11" fill="#94a3b8" letter-spacing="1">EXPERIENCE</text>
-  <text x="95" y="495" font-family="monospace" font-size="20" fill="#ff4400" font-weight="bold">2+ Years</text>
-  <rect x="355" y="440" width="250" height="80" rx="0" stroke="rgba(0,255,170,0.3)" stroke-width="1" fill="rgba(0,255,170,0.05)"/>
-  <text x="370" y="465" font-family="monospace" font-size="11" fill="#94a3b8" letter-spacing="1">STATUS</text>
-  <text x="370" y="495" font-family="monospace" font-size="20" fill="#00ffaa" font-weight="bold">Open to Opportunities</text>
-  <rect x="700" y="160" width="420" height="360" rx="0" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="#050505"/>
-  <text x="720" y="200" font-family="monospace" font-size="14" fill="#94a3b8" letter-spacing="1">CURRENT STACK //</text>
-  <rect x="720" y="220" width="175" height="45" rx="0" stroke="rgba(255,68,0,0.2)" stroke-width="1" fill="rgba(255,68,0,0.06)"/>
-  <text x="730" y="240" font-family="monospace" font-size="11" fill="#ff4400">BACKEND</text>
-  <text x="730" y="255" font-family="monospace" font-size="9" fill="#94a3b8">Django · Go · PostgreSQL</text>
-  <rect x="908" y="220" width="195" height="45" rx="0" stroke="rgba(0,255,170,0.2)" stroke-width="1" fill="rgba(0,255,170,0.06)"/>
-  <text x="918" y="240" font-family="monospace" font-size="11" fill="#00ffaa">FRONTEND</text>
-  <text x="918" y="255" font-family="monospace" font-size="9" fill="#94a3b8">React · Svelte · TypeScript</text>
-  <rect x="720" y="280" width="195" height="45" rx="0" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
-  <text x="730" y="300" font-family="monospace" font-size="11" fill="#f0f2f5">CLOUD</text>
-  <text x="730" y="315" font-family="monospace" font-size="9" fill="#94a3b8">Render · Vercel · Docker</text>
-  <rect x="928" y="280" width="175" height="45" rx="0" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="rgba(255,255,255,0.02)"/>
-  <text x="938" y="300" font-family="monospace" font-size="11" fill="#f0f2f5">SECURITY</text>
-  <text x="938" y="315" font-family="monospace" font-size="9" fill="#94a3b8">JWT · OAuth · Fernet</text>
-  <rect x="720" y="345" width="380" height="1" fill="rgba(255,255,255,0.06)"/>
-  <text x="720" y="375" font-family="monospace" font-size="11" fill="#94a3b8" letter-spacing="1">FEATURED PROJECTS //</text>
-  <rect x="720" y="395" width="175" height="45" rx="0" stroke="rgba(255,68,0,0.2)" stroke-width="1" fill="rgba(255,68,0,0.04)"/>
-  <text x="730" y="418" font-family="monospace" font-size="9" fill="#ff4400">TaskVault Lite</text>
-  <text x="730" y="432" font-family="monospace" font-size="7" fill="#555">encrypted task manager</text>
-  <rect x="908" y="395" width="195" height="45" rx="0" stroke="rgba(0,255,170,0.2)" stroke-width="1" fill="rgba(0,255,170,0.04)"/>
-  <text x="918" y="418" font-family="monospace" font-size="9" fill="#00ffaa">BeamSync</text>
-  <text x="918" y="432" font-family="monospace" font-size="7" fill="#555">P2P file transfer system</text>
-  <rect x="80" y="555" width="1060" height="2" fill="rgba(255,255,255,0.06)"/>
-  <text x="80" y="575" font-family="monospace" font-size="11" fill="#555" letter-spacing="1">pranavagarkar8@gmail.com  //  github.com/PranavAgarkar07  //  linkedin.com/in/pranavagarkar</text>
+
+  <!-- Warm off-white background (matching LinkedIn banner) -->
+  <rect width="1200" height="630" fill="#f6f6f2"/>
+
+  <!-- Top-left contour lines -->
+  <path d="M -10 110 C 45 95, 70 45, 115 20 C 145 5, 165 0, 185 -10" stroke="#dfe1da" stroke-width="1.2" fill="none"/>
+  <path d="M -10 142 C 60 122, 92 60, 145 28 C 180 8, 205 0, 225 -10" stroke="#dfe1da" stroke-width="1.2" fill="none"/>
+  <path d="M -10 176 C 78 150, 118 78, 178 38 C 215 14, 242 2, 268 -10" stroke="#dfe1da" stroke-width="1.2" fill="none"/>
+  <path d="M -10 212 C 96 180, 142 98, 210 48 C 252 18, 282 4, 312 -10" stroke="#dfe1da" stroke-width="1.2" fill="none"/>
+
+  <!-- Bottom-left dot grid -->
+  <rect x="44" y="486" width="128" height="96" fill="url(#dots)"/>
+
+  <!-- Bottom-right layered mountains + upward growth line (matching LinkedIn banner) -->
+  <polygon points="780,630 940,495 1085,630" fill="#d5dcd4"/>
+  <polygon points="885,630 1035,470 1200,630" fill="#9fb09d"/>
+  <polygon points="735,630 875,525 1015,630" fill="#7c917a"/>
+  <polygon points="945,630 1125,445 1200,520 1200,630" fill="#526950"/>
+  <polygon points="1030,630 1170,485 1200,515 1200,630" fill="#324630"/>
+
+  <!-- Upward trend line with nodes -->
+  <polyline points="825,595 905,548 965,556 1055,486 1110,492 1192,422" stroke="#4f7449" stroke-width="1.5" fill="none"/>
+  <circle cx="825" cy="595" r="3" fill="#4f7449"/>
+  <circle cx="905" cy="548" r="3" fill="#4f7449"/>
+  <circle cx="965" cy="556" r="3" fill="#4f7449"/>
+  <circle cx="1055" cy="486" r="3.5" fill="#4f7449"/>
+  <circle cx="1110" cy="492" r="3" fill="#4f7449"/>
+
+  <!-- Top Bar: Brand + Domain -->
+  <text x="68" y="88" font-family="Inter Display, Inter, sans-serif" font-size="28" font-weight="700" fill="#16202a" letter-spacing="-0.5">Pranav<tspan fill="#385c34">.</tspan></text>
+  <text x="182" y="86" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#64748b" letter-spacing="2">PRANAV AGARKAR  ·  SDE PORTFOLIO</text>
+
+  <rect x="978" y="60" width="154" height="34" rx="2" fill="#ffffff" stroke="#385c34" stroke-width="1.2"/>
+  <text x="1055" y="82" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="600" fill="#385c34" letter-spacing="0.3">agarkar.tech</text>
+
+  <!-- Left Column: Core Message -->
+  <text x="68" y="206" font-family="Inter Display, Inter, sans-serif" font-size="46" font-weight="800" fill="#16202a" letter-spacing="-1.2">Building systems</text>
+  <text x="68" y="260" font-family="Inter Display, Inter, sans-serif" font-size="46" font-weight="800" fill="#16202a" letter-spacing="-1.2">that scale from</text>
+  <text x="68" y="314" font-family="Inter Display, Inter, sans-serif" font-size="46" font-weight="800" fill="#385c34" letter-spacing="-1.2">code to cloud.</text>
+
+  <!-- Green underline + two dots -->
+  <rect x="68" y="340" width="66" height="3" fill="#385c34"/>
+  <rect x="142" y="340" width="5" height="3" fill="#385c34" fill-opacity="0.6"/>
+  <rect x="153" y="340" width="5" height="3" fill="#385c34" fill-opacity="0.35"/>
+
+  <text x="68" y="378" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#1e293b" letter-spacing="2.2">DEVELOP  ·  SECURE  ·  DEPLOY  ·  SCALE</text>
+
+  <!-- 2x2 Value Badges -->
+  <rect x="68" y="408" width="176" height="32" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="85" cy="424" r="3.5" fill="#385c34"/>
+  <text x="98" y="429" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1e293b">Clean Code</text>
+
+  <rect x="256" y="408" width="176" height="32" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="273" cy="424" r="3.5" fill="#385c34"/>
+  <text x="286" y="429" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1e293b">Security First</text>
+
+  <rect x="68" y="450" width="176" height="32" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="85" cy="466" r="3.5" fill="#385c34"/>
+  <text x="98" y="471" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1e293b">Offline-First P2P</text>
+
+  <rect x="256" y="450" width="176" height="32" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="273" cy="466" r="3.5" fill="#385c34"/>
+  <text x="286" y="471" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1e293b">GSSoC '26 Admin</text>
+
+  <!-- Right Column: Architecture Pipeline -->
+  <!-- Connector line behind nodes -->
+  <line x1="482" y1="252" x2="1132" y2="252" stroke="#385c34" stroke-width="1.5"/>
+
+  <!-- Node 1: Frontend -->
+  <text x="564" y="194" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#475569" letter-spacing="1.5">FRONTEND</text>
+  <rect x="496" y="208" width="136" height="88" fill="#ffffff" stroke="#2d3a2c" stroke-width="1.2"/>
+  <text x="564" y="246" text-anchor="middle" font-family="Inter Display, Inter, sans-serif" font-size="17" font-weight="700" fill="#16202a">Svelte / React</text>
+  <text x="564" y="268" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#475569">Responsive UI</text>
+
+  <!-- Node 2: API Gateway -->
+  <text x="724" y="194" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#475569" letter-spacing="1.5">API GATEWAY</text>
+  <rect x="656" y="208" width="136" height="88" fill="#ffffff" stroke="#2d3a2c" stroke-width="1.2"/>
+  <text x="724" y="246" text-anchor="middle" font-family="Inter Display, Inter, sans-serif" font-size="17" font-weight="700" fill="#16202a">Django REST</text>
+  <text x="724" y="268" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#475569">JWT · OAuth · API</text>
+
+  <!-- Node 3: Services -->
+  <text x="884" y="194" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#385c34" letter-spacing="1.5">SERVICES</text>
+  <rect x="816" y="208" width="136" height="88" fill="#ffffff" stroke="#385c34" stroke-width="1.6"/>
+  <text x="884" y="246" text-anchor="middle" font-family="Inter Display, Inter, sans-serif" font-size="17" font-weight="700" fill="#385c34">Go Services</text>
+  <text x="884" y="268" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#334155">P2P · TLS · HMAC</text>
+
+  <!-- Node 4: Data -->
+  <text x="1044" y="194" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#475569" letter-spacing="1.5">DATA</text>
+  <rect x="976" y="208" width="136" height="88" fill="#ffffff" stroke="#2d3a2c" stroke-width="1.2"/>
+  <text x="1044" y="246" text-anchor="middle" font-family="Inter Display, Inter, sans-serif" font-size="17" font-weight="700" fill="#16202a">PostgreSQL</text>
+  <text x="1044" y="268" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="500" fill="#475569">Reliable Storage</text>
+
+  <!-- Connector dots -->
+  <circle cx="496" cy="252" r="4" fill="#385c34"/>
+  <circle cx="644" cy="252" r="4" fill="#385c34"/>
+  <circle cx="804" cy="252" r="4" fill="#385c34"/>
+  <circle cx="964" cy="252" r="4" fill="#385c34"/>
+  <circle cx="1112" cy="252" r="4" fill="#385c34"/>
+
+  <!-- Secondary Tech Strip (matching LinkedIn banner bottom strip) -->
+  <line x1="496" y1="336" x2="1112" y2="336" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="804" y="368" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="600" fill="#334155" letter-spacing="0.6">Python   ·   Kotlin   ·   C   ·   Linux   ·   Podman   ·   GitHub Actions   ·   Git</text>
+
+  <!-- Shipped Projects Bar -->
+  <rect x="496" y="396" width="616" height="44" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="516" y="423" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#385c34">SHIPPED:</text>
+  <text x="594" y="423" font-family="Inter, sans-serif" font-size="13.5" font-weight="600" fill="#1e293b">BeamSync (10 Releases, AUR)  ·  TaskVault Lite  ·  KisanRakshak</text>
+
+  <!-- Footer -->
+  <text x="68" y="566" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#475569">github.com/PranavAgarkar07  ·  linkedin.com/in/pranavagarkar</text>
 </svg>

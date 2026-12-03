@@ -26,7 +26,7 @@
   } = $props();
 
   const canonicalUrl = canonical || url;
-  const siteTitle = title === SITE.title ? title : `${title} — ${SITE.name}`;
+  const siteTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
   const safeJsonLd = jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : '';
 
   $effect(() => {

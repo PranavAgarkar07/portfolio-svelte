@@ -11,34 +11,34 @@
 
   const allPosts: BlogPost[] = blogData;
 
-  const slug = $page.params.slug;
-  let post = $state<BlogPost | null>(null);
-  let rendered = $state('');
-  let headings = $state<Array<{ level: number; text: string; id: string }>>([]);
-  let activeHeading = $state('');
-  let readProgress = $state(0);
-
-  function escapeJsonLd(str: string): string {
-    return str.replace(/<\/script>/g, '<\\/script>');
-  }
-
   // Adjacent posts for the bottom navigation (newest → oldest ordering)
   const sortedPosts = [...allPosts].sort((a, b) =>
     (b.published_at || b.created_at).localeCompare(a.published_at || a.created_at)
   );
-  const postIndex = slug ? sortedPosts.findIndex(p => p.slug === slug) : -1;
-  const newerPost = postIndex > 0 ? sortedPosts[postIndex - 1] : null;
-  const olderPost = postIndex >= 0 && postIndex < sortedPosts.length - 1 ? sortedPosts[postIndex + 1] : null;
 
-  if (slug) {
-    const found = allPosts.find((p: BlogPost) => p.slug === slug);
-    if (found) {
-      post = found;
-      if (found.content_md) {
-        rendered = renderMarkdown(found.content_md);
-        headings = extractHeadings(found.content_md);
-      }
-    }
+  let slug = $derived($page.params.slug);
+  let post = $derived<BlogPost | null>(
+    slug ? (allPosts.find((p: BlogPost) => p.slug === slug) ?? null) : null
+  );
+  let rendered = $derived(post?.content_md ? renderMarkdown(post.content_md) : '');
+  let headings = $derived(post?.content_md ? extractHeadings(post.content_md) : []);
+  let postIndex = $derived(slug ? sortedPosts.findIndex(p => p.slug === slug) : -1);
+  let newerPost = $derived(postIndex > 0 ? sortedPosts[postIndex - 1] : null);
+  let olderPost = $derived(
+    postIndex >= 0 && postIndex < sortedPosts.length - 1 ? sortedPosts[postIndex + 1] : null
+  );
+
+  let activeHeading = $state('');
+  let readProgress = $state(0);
+
+  $effect(() => {
+    slug;
+    activeHeading = '';
+    readProgress = 0;
+  });
+
+  function escapeJsonLd(str: string): string {
+    return str.replace(/<\/script>/g, '<\\/script>');
   }
 
   function scrollTo(id: string) {
@@ -100,7 +100,7 @@
 </script>
 
 <svelte:head>
-  <title>{post?.title || 'Blog Post'} — Pranav Agarkar</title>
+  <title>{post?.title || 'Blog Post'} | Pranav Agarkar</title>
 </svelte:head>
 
 <svelte:window onscroll={onScroll} />
@@ -216,7 +216,7 @@
             </div>
             <div>
               <strong>{post.author_name}</strong>
-              <p>Fullstack Developer &mdash; writing about web dev, Svelte, Go, and building things.</p>
+              <p>Fullstack Developer writing about web dev, Svelte, Go, and building things.</p>
             </div>
           </div>
 
@@ -251,7 +251,7 @@
     {#if newerPost || olderPost}
       <nav class="post-nav" aria-label="Adjacent posts">
         {#if newerPost}
-          <a class="pn-item" href="{base}/blog/{newerPost.slug}">
+          <a class="pn-item" href="{base}/blog/{newerPost.slug}/">
             <span class="pn-label">&larr; Newer</span>
             <strong class="pn-title">{newerPost.title}</strong>
           </a>
@@ -259,7 +259,7 @@
           <span class="pn-spacer" aria-hidden="true"></span>
         {/if}
         {#if olderPost}
-          <a class="pn-item pn-next" href="{base}/blog/{olderPost.slug}">
+          <a class="pn-item pn-next" href="{base}/blog/{olderPost.slug}/">
             <span class="pn-label">Older &rarr;</span>
             <strong class="pn-title">{olderPost.title}</strong>
           </a>

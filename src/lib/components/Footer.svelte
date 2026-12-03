@@ -81,7 +81,7 @@
     </div>
     <div class="footer-bottom">
         <p>
-            &copy; {currentYear} Pranav Agarkar &mdash; Built with Svelte
+            &copy; {currentYear} Pranav Agarkar · Built with Svelte
         </p>
     </div>
     <button

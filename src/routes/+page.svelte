@@ -260,7 +260,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="Pranav Agarkar — Fullstack Developer Portfolio" />
+    <meta property="og:image:alt" content="Pranav Agarkar | Fullstack Developer Portfolio" />
     <meta property="og:site_name" content="Pranav Agarkar Portfolio" />
     <meta property="og:locale" content="en_US" />
 

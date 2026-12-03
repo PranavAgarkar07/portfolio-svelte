@@ -40,7 +40,7 @@ export const certsData: Certificate[] = [
   {
     id: 3,
     title: "Enhancing Soft Skills & Personality",
-    issuer: "NPTEL — IIT",
+    issuer: "NPTEL - IIT",
     date: "2026-02",
     category: "02_Certifications",
     category_label: "Certifications",
@@ -237,7 +237,7 @@ export const certsData: Certificate[] = [
   },
   {
     id: 14,
-    title: "Flutter Fest '25 — Participation",
+    title: "Flutter Fest '25 - Participation",
     issuer: "LOL Coding Club × GDG on Campus (WIT Solapur)",
     date: "2025-09-16",
     category: "04_Events_and_Participation",
@@ -255,7 +255,7 @@ export const certsData: Certificate[] = [
   },
   {
     id: 15,
-    title: "WITchar-26 — National Symposium",
+    title: "WITchar-26 - National Symposium",
     issuer: "WIT Solapur",
     date: "2026-02-27",
     category: "04_Events_and_Participation",

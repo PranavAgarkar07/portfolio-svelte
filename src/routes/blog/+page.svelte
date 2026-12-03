@@ -24,7 +24,7 @@
 </script>
 
 <svelte:head>
-  <title>Blog — Pranav Agarkar</title>
+  <title>Blog | Pranav Agarkar</title>
 </svelte:head>
 
 <Seo
@@ -37,7 +37,7 @@
   <header class="blog-header">
     <p class="blog-kicker" aria-hidden="true">~/blog</p>
     <h1 class="blog-heading">Blog</h1>
-    <p class="blog-subtitle">Thoughts, tutorials, and updates &mdash; {posts.length} {posts.length === 1 ? 'entry' : 'entries'}</p>
+    <p class="blog-subtitle">Thoughts, tutorials, and updates ({posts.length} {posts.length === 1 ? 'entry' : 'entries'})</p>
   </header>
 
   {#if allTags.length > 0}

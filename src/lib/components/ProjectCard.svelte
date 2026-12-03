@@ -150,8 +150,8 @@
                 rel="noopener"
                 title="Engagement synced live from the GitHub API"
                 aria-label={stats
-                    ? `GitHub repository — ${stats.stars} stars, ${stats.forks} forks`
-                    : `GitHub repository — ${project.githubStars ?? 0} stars`}
+                    ? `GitHub repository: ${stats.stars} stars, ${stats.forks} forks`
+                    : `GitHub repository: ${project.githubStars ?? 0} stars`}
             >
                 <span class="gh-stat">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

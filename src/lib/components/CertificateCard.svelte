@@ -68,7 +68,7 @@
             href={isPdf ? certificate.file_url : certificate.image_url}
             class="cert-image-link"
             data-lightbox={isPdf ? undefined : "certificates"}
-            data-caption="{certificate.title} — {certificate.issuer}"
+            data-caption="{certificate.title} | {certificate.issuer}"
             aria-label={isPdf
                 ? `Open ${certificate.title} certificate (PDF) in a new tab`
                 : `View ${certificate.title} certificate`}
