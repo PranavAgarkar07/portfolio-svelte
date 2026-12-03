@@ -118,7 +118,7 @@
                         <path d="M2 9l6 6 6-6"/>
                     </svg>
                 </a>
-                <a href="{base}/Pranav_Agarkar_Resume.pdf" target="_blank" rel="noopener" download class="btn btn-resume">
+                <a href="{base}/Pranav_Agarkar_Resume.pdf" target="_blank" rel="noopener" class="btn btn-resume">
                     <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                         <polyline points="14 2 14 8 20 8"></polyline>
