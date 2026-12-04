@@ -54,15 +54,16 @@ Namecheap (`.me` + SSL), Name.com, and `.TECH` each offer one year free. A custo
 
 - **Datadog, New Relic, and Sentry:** Production APM tools are premature for class assignments. Wait until real users hit a live service.
 - **Heroku:** $13/month buys roughly one small dyno since Heroku ended its free tier. Render, Railway, Fly.io, and your Azure credit are better options.
-- **DataCamp (3 months):** Unless you are actively doing data science, [Microsoft Learn](https://learn.microsoft.com/en-us/training/paths/github-foundations/) is a better path to GH-900, and the DataCamp voucher route closed on 3 November 2026.
+- **DataCamp (3 months):** Worth claiming only if you are actively doing data science or want structured, hands-on Git practice. **DataCamp's free GH-900 exam voucher ended on 3 November 2026**, so do not claim it expecting a free Microsoft certification.
 
-## The certification, briefly
+## About the GH-900 certification
 
-The Pack includes a free **[GH-900](https://learn.microsoft.com/en-us/credentials/certifications/github-foundations/)** exam voucher on the [certification experience page](https://education.github.com/experiences/foundations_certificate) **while supplies last**. Claim it as soon as you are verified. The exam is 100 minutes (Pearson VUE, 700/1000 to pass, revised January 2026) and never expires.
+The Student Pack's [GitHub Foundations experience page](https://education.github.com/experiences/foundations_certificate) points to **[GH-900](https://learn.microsoft.com/en-us/credentials/certifications/github-foundations/)** (100 minutes, Pearson VUE, 700/1000 to pass, $99 USD global base price / ₹3,691 INR* in India excluding GST).
 
-> **Exam fee in India:** ~~₹3,691 INR*~~ → **₹0 (Free)** with the Student Pack voucher ($99 USD global base price; *excluding applicable GST/taxes).
+Two things to know before you start:
 
-![GitHub Foundations Certification offer page showing free benefits and Beginner level](/images/blog/github-foundations-cert.webp)
+- **No guaranteed free exam voucher anymore:** DataCamp's free GH-900 voucher route closed on **3 November 2026**. Completing DataCamp's *GitHub Foundations* skill track (*Introduction to Git*, *Intermediate Git*, *Introduction to GitHub Concepts*, *Intermediate GitHub Concepts*) earns you a DataCamp track certificate, not a free GH-900 exam voucher. Check GitHub's experience page to see if any direct voucher is active before paying.
+- **Still worth learning for real workflows:** Even without the exam voucher, practicing Git branching, rebasing, and resolving merge conflicts through DataCamp or [Microsoft Learn](https://learn.microsoft.com/en-us/training/paths/github-foundations/) (free) pays off immediately when reviewing PRs or contributing to open source.
 
 ## How to apply (and pass verification)
 
