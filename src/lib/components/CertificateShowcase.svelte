@@ -7,9 +7,9 @@
     /* ── Ordering (fixed) ────────────────────────────────────── */
 
     /* Folder-structure order: 01_Internships → 02_Certifications →
-       03_Trainings → 04_Events, then document order inside each.
-       The build pipeline (scripts/build-content.js) already emits
-       certs in this order, so no runtime sorting is applied. */
+       03_Trainings → 04_Events → 05_Datacamp, then document order
+       inside each. The build pipeline (scripts/build-content.js)
+       already emits certs in this order, so no runtime sorting is applied. */
 
     /* ── Category filter (mirrors the folder structure) ──────── */
 
@@ -32,13 +32,18 @@
     /* ── Featured grid + explicit "View more" ────────────────
        The data source is already ordered by editorial priority
        (internships → certifications → trainings → events), so
-       the first five are the strongest credentials. The sixth
-       grid cell becomes a "View more" tile that reveals the
-       remaining certificates on demand. */
+       the first five display units are the strongest credentials.
+       The sixth grid cell becomes a "View more" tile that reveals
+       the remaining certificates on demand.
+
+       Folders with a `_bundle.json` are rendered as one unit: the
+       designated master certificate, followed by a bundle-level
+       "View more" tile for the other certificates in that folder. */
 
     const FEATURED_COUNT = 5;
     let expanded = $state(false);
     let revealKey = $state(0);
+    let expandedBundles = $state<string[]>([]);
 
     let activeCategory = $state<string>("all");
 
@@ -46,7 +51,18 @@
         if (activeCategory === key) return;
         activeCategory = key;
         expanded = false;
+        expandedBundles = [];
         revealKey += 1; /* re-trigger the stagger reveal */
+    }
+
+    function showBundle(id: string) {
+        if (!expandedBundles.includes(id)) {
+            expandedBundles = [...expandedBundles, id];
+        }
+    }
+
+    function isBundleExpanded(id: string) {
+        return id !== "" && expandedBundles.includes(id);
     }
 
     const shown = $derived(
@@ -55,10 +71,111 @@
             : certificates.filter((c) => c.category === activeCategory)
     );
 
-    const visible = $derived(
-        expanded ? shown : shown.slice(0, FEATURED_COUNT)
+    type DisplayUnit = {
+        key: string;
+        bundle_id: string;
+        bundle_label: string;
+        /** Master first, then the remaining bundle certificates in source order. */
+        certs: Certificate[];
+        master: Certificate;
+    };
+
+    /* Collapse each bundle to its first appearance, so the bunch keeps the
+       position of its strongest/earliest certificate in the list. */
+    const units: DisplayUnit[] = $derived.by(() => {
+        const result: DisplayUnit[] = [];
+        const seen = new Set<string>();
+
+        for (const cert of shown) {
+            if (!cert.bundle_id) {
+                result.push({
+                    key: `cert-${cert.id}`,
+                    bundle_id: "",
+                    bundle_label: "",
+                    certs: [cert],
+                    master: cert,
+                });
+                continue;
+            }
+
+            if (seen.has(cert.bundle_id)) continue;
+            seen.add(cert.bundle_id);
+
+            const members = shown.filter(
+                (c) => c.bundle_id === cert.bundle_id
+            );
+            const master =
+                members.find((c) => c.bundle_master) ?? members[0];
+
+            result.push({
+                key: `bundle-${cert.bundle_id}`,
+                bundle_id: cert.bundle_id,
+                bundle_label: cert.bundle_label || cert.category_label,
+                certs: [
+                    master,
+                    ...members.filter((c) => c.id !== master.id),
+                ],
+                master,
+            });
+        }
+
+        return result;
+    });
+
+    const visibleUnits = $derived(
+        expanded ? units : units.slice(0, FEATURED_COUNT)
     );
-    const hiddenCount = $derived(shown.length - visible.length);
+
+    const visibleCertCount = $derived(
+        visibleUnits.reduce(
+            (count, unit) =>
+                count +
+                (unit.bundle_id && unit.certs.length > 1 &&
+                !isBundleExpanded(unit.bundle_id)
+                    ? 1
+                    : unit.certs.length),
+            0
+        )
+    );
+
+    const hiddenCount = $derived(shown.length - visibleCertCount);
+    const hasMoreUnits = $derived(visibleUnits.length < units.length);
+
+    type RenderItem =
+        | { type: "cert"; cert: Certificate; index: number }
+        | { type: "bundle-more"; id: string; label: string; count: number };
+
+    const renderItems: RenderItem[] = $derived.by(() => {
+        const result: RenderItem[] = [];
+        let cardIndex = 0;
+
+        for (const unit of visibleUnits) {
+            if (
+                unit.bundle_id &&
+                unit.certs.length > 1 &&
+                !isBundleExpanded(unit.bundle_id)
+            ) {
+                result.push({
+                    type: "cert",
+                    cert: unit.master,
+                    index: cardIndex++,
+                });
+                result.push({
+                    type: "bundle-more",
+                    id: unit.bundle_id,
+                    label: unit.bundle_label,
+                    count: unit.certs.length - 1,
+                });
+                continue;
+            }
+
+            for (const cert of unit.certs) {
+                result.push({ type: "cert", cert, index: cardIndex++ });
+            }
+        }
+
+        return result;
+    });
 </script>
 
 <div class="cs-shell">
@@ -95,36 +212,70 @@
 
             <span class="cs-meta" aria-live="polite">
                 {#if hiddenCount > 0}
-                    Showing {visible.length} of {shown.length}
+                    Showing {visibleCertCount} of {shown.length}
                 {:else}
                     {shown.length} certificate{shown.length !== 1 ? "s" : ""}{activeCategory !== "all" ? " · " + (categories.find((c) => c.key === activeCategory)?.label || "") : ""}
                 {/if}
             </span>
         </div>
 
-        <!-- ── Featured grid + View more tile ── -->
+        <!-- ── Featured grid + View more tiles ── -->
         {#key revealKey}
             <div class="cs-grid">
-                {#each visible as cert, i (cert.id)}
-                    <div class="cs-item" style="--idx: {i + 1}">
-                        <CertificateCard certificate={cert} index={i} />
-                    </div>
+                {#each renderItems as item, i (item.type === "cert" ? `cert-${item.cert.id}` : `bundle-${item.id}`)}
+                    {#if item.type === "cert"}
+                        <div class="cs-item" style="--idx: {i + 1}">
+                            <CertificateCard
+                                certificate={item.cert}
+                                index={item.index}
+                            />
+                        </div>
+                    {:else}
+                        <button
+                            type="button"
+                            class="cs-more cs-bundle-more"
+                            onclick={() => showBundle(item.id)}
+                            aria-label="View {item.count} more {item.count === 1
+                                ? 'certificate'
+                                : 'certificates'} in {item.label}"
+                        >
+                            <span class="cs-more-count" aria-hidden="true"
+                                >+{item.count}</span
+                            >
+                            <span class="cs-more-title">View more</span>
+                            <span class="cs-more-sub">{item.label}</span>
+                            <span class="cs-more-icon" aria-hidden="true">
+                                <svg
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="m12 2 9 5-9 5-9-5 9-5Z" />
+                                    <path d="m3 12 9 5 9-5" />
+                                    <path d="m3 17 9 5 9-5" />
+                                </svg>
+                            </span>
+                        </button>
+                    {/if}
                 {/each}
 
-                {#if !expanded && hiddenCount > 0}
+                {#if !expanded && hasMoreUnits}
                     <button
                         type="button"
                         class="cs-more"
                         onclick={() => (expanded = true)}
-                        aria-label="View all {shown.length} certificates"
+                        aria-label="View the full certificate list"
                     >
                         <span class="cs-more-count" aria-hidden="true"
                             >+{hiddenCount}</span
                         >
                         <span class="cs-more-title">View more</span>
-                        <span class="cs-more-sub">
-                            Show all {shown.length}
-                        </span>
+                        <span class="cs-more-sub">Show full list</span>
                         <span class="cs-more-icon" aria-hidden="true">
                             <svg
                                 width="18"
@@ -300,6 +451,17 @@
         outline-offset: 4px;
     }
 
+    /* Bundle-level tile: same affordance as the global tile, accented to
+       show that it reveals the rest of one certificate bunch. */
+    .cs-bundle-more {
+        border-left-color: var(--accent, #ff4400);
+    }
+
+    .cs-bundle-more .cs-more-icon {
+        color: var(--accent, #ff4400);
+        border-color: rgba(255, 68, 0, 0.35);
+    }
+
     .cs-more-count {
         font-family: var(--font-heading);
         font-size: clamp(2.5rem, 5vw, 3.75rem);
@@ -415,6 +577,15 @@
     :where(:global(body.light-mode)) .cs-more:hover .cs-more-icon {
         color: var(--light-accent, #d94100);
         border-color: rgba(217, 65, 0, 0.5);
+    }
+
+    :where(:global(body.light-mode)) .cs-bundle-more {
+        border-left-color: var(--light-accent, #d94100);
+    }
+
+    :where(:global(body.light-mode)) .cs-bundle-more .cs-more-icon {
+        color: var(--light-accent, #d94100);
+        border-color: rgba(217, 65, 0, 0.35);
     }
 
     /* ═══════════════════════ Mobile ═══════════════════════ */

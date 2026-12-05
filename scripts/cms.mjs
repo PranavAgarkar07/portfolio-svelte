@@ -175,7 +175,7 @@ function listCerts() {
   for (const cat of cats) {
     out[cat] = fs
       .readdirSync(path.join(CERTS_DIR, cat))
-      .filter((f) => f.endsWith('.json'))
+      .filter((f) => f.endsWith('.json') && !f.startsWith('_'))
       .map((f) => JSON.parse(fs.readFileSync(path.join(CERTS_DIR, cat, f), 'utf8')));
   }
   return out;

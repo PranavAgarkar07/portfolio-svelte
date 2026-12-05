@@ -22,6 +22,12 @@ export interface Certificate {
   is_verified: boolean;
   display_order: number;
   created_at: string;
+  /** Shared bundle/track id. Empty string when the certificate is standalone. */
+  bundle_id: string;
+  /** Human-readable bundle label shown on the collapsed "View more" tile. */
+  bundle_label: string;
+  /** True for the one certificate that represents the collapsed bundle. */
+  bundle_master: boolean;
 }
 
 export interface Badge {

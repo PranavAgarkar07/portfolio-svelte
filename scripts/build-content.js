@@ -105,6 +105,7 @@ const CERT_CATEGORY_LABELS = {
   '02_Certifications': 'Certifications',
   '03_Trainings_and_Courses': 'Trainings & Courses',
   '04_Events_and_Participation': 'Events & Participation',
+  '05_Datacamp': 'DataCamp',
 };
 
 function buildCerts() {
@@ -117,6 +118,8 @@ function buildCerts() {
 
   // Certificates mirror the documents folder structure:
   // content/certs/<01..NN_category>/<id>.json — folder prefix = showcase rank.
+  // A folder may include _bundle.json to collapse all of its certificates into
+  // one "bunch": a master certificate + a "View more" tile in the showcase.
   const categories = readdirSync(CERTS_DIR, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
@@ -125,7 +128,22 @@ function buildCerts() {
   let id = 0;
   for (const category of categories) {
     const dir = join(CERTS_DIR, category);
-    const files = readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+    // Optional folder-level bundle config. When present, every certificate in
+    // this folder becomes one collapsed "bunch" represented by `master`.
+    const bundlePath = join(dir, '_bundle.json');
+    const bundle = existsSync(bundlePath)
+      ? JSON.parse(readFileSync(bundlePath, 'utf-8'))
+      : null;
+    const bundleId = String(bundle?.id || category);
+    const bundleLabel = String(
+      bundle?.label || CERT_CATEGORY_LABELS[category] || category,
+    );
+    const bundleMaster = String(bundle?.master || '');
+    let hasBundleMaster = false;
+
+    const files = readdirSync(dir)
+      .filter((f) => f.endsWith('.json') && !f.startsWith('_'))
+      .sort();
 
     for (const f of files) {
       const cert = JSON.parse(readFileSync(join(dir, f), 'utf-8'));
@@ -142,6 +160,9 @@ function buildCerts() {
         // PDFs can't render as <img> — use the pre-generated first-page thumbnail.
         imageUrl = `certs/thumbs/${file.slice(0, -ext.length - 1)}.jpg`;
       }
+
+      const isBundleMaster = !!bundle && file === bundleMaster;
+      if (isBundleMaster) hasBundleMaster = true;
 
       const date = cert.date || '';
       certs.push({
@@ -160,8 +181,17 @@ function buildCerts() {
         tags: Array.isArray(cert.tags) ? cert.tags : [],
         is_verified: !!cert.is_verified,
         display_order: id,
-        created_at: date ? `${date}-01T00:00:00Z` : '2026-01-01T00:00:00Z',
+        created_at: date ? `${date.length === 7 ? `${date}-01` : date}T00:00:00Z` : '2026-01-01T00:00:00Z',
+        bundle_id: bundle ? bundleId : '',
+        bundle_label: bundle ? bundleLabel : '',
+        bundle_master: isBundleMaster,
       });
+    }
+
+    if (bundle && !hasBundleMaster) {
+      console.warn(
+        `[certs] ${category}/_bundle.json: master "${bundleMaster}" not found — the first certificate will be used.`,
+      );
     }
   }
 
@@ -188,6 +218,9 @@ function generateCertsTs(certs) {
     is_verified: ${c.is_verified},
     display_order: ${c.display_order},
     created_at: ${JSON.stringify(c.created_at)},
+    bundle_id: ${JSON.stringify(c.bundle_id)},
+    bundle_label: ${JSON.stringify(c.bundle_label)},
+    bundle_master: ${c.bundle_master},
   }`).join(',\n');
 
   return `import type { Certificate } from '$lib/types';
