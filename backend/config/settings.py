@@ -43,7 +43,8 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
-        "DJANGO_ALLOWED_HOSTS", "api.agarkar.tech,localhost,127.0.0.1"
+        "DJANGO_ALLOWED_HOSTS",
+        "api.agarkar.tech,agarkarportfolio.pythonanywhere.com,agarkar.tech,localhost,127.0.0.1",
     ).split(",")
     if host.strip()
 ]
@@ -251,16 +252,24 @@ WAGTAILSEARCH_BACKENDS = {
     }
 }
 
-# CORS
+# CORS & CSRF
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         "CORS_ALLOWED_ORIGINS",
-        "https://agarkar.tech,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173",
+        "https://agarkar.tech,https://agarkarportfolio.pythonanywhere.com,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173",
     ).split(",")
     if origin.strip()
 ]
 CORS_URLS_REGEX = r"^/api/.*$"
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://api.agarkar.tech,https://agarkarportfolio.pythonanywhere.com,https://agarkar.tech",
+    ).split(",")
+    if origin.strip()
+]
 
 # Rate Limiting & DRF
 RATE_LIMIT_ENABLED = os.getenv("RATE_LIMIT_ENABLED", "True").lower() in {"1", "true", "yes"}

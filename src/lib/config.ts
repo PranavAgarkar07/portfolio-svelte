@@ -1,5 +1,6 @@
 const PROD = import.meta.env.PROD;
-const ENV_API_URL = (import.meta.env as Record<string, string | undefined>).VITE_API_BASE_URL;
+const ENV_META = import.meta.env as Record<string, string | undefined>;
+const ENV_API_URL = ENV_META.VITE_API_BASE_URL || ENV_META.VITE_API_URL;
 
 export const API_BASE_URL = (
   ENV_API_URL && ENV_API_URL.trim()

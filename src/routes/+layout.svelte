@@ -221,6 +221,8 @@
     const connectOrigins = [
         "'self'",
         "https://api.agarkar.tech",
+        "https://agarkarportfolio.pythonanywhere.com",
+        "https://agarkar.tech",
         "https://api.github.com",
         ...(API_BASE_URL ? [API_BASE_URL] : []),
         ...(dev ? ["http://localhost:8000", "http://127.0.0.1:8000"] : []),

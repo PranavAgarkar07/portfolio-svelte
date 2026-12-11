@@ -21,10 +21,16 @@ class ImportPortfolioCommandTests(APITestCase):
 
         self.assertEqual(ProjectPage.objects.live().count(), 4)
         self.assertEqual(ProjectGalleryImage.objects.count(), 16)
-        self.assertEqual(CertificationPage.objects.live().count(), 22)
+        self.assertEqual(CertificationPage.objects.live().count(), 33)
         self.assertEqual(
             CertificationPage.objects.filter(
                 bundle_id="datacamp-github-foundations", bundle_master=True
+            ).count(),
+            1,
+        )
+        self.assertEqual(
+            CertificationPage.objects.filter(
+                bundle_id="mongodb-python-developer-path", bundle_master=True
             ).count(),
             1,
         )
@@ -45,7 +51,7 @@ class ImportPortfolioCommandTests(APITestCase):
 
         self.assertEqual(ProjectPage.objects.live().count(), 4)
         self.assertEqual(ProjectGalleryImage.objects.count(), 16)
-        self.assertEqual(CertificationPage.objects.live().count(), 22)
+        self.assertEqual(CertificationPage.objects.live().count(), 33)
         self.assertEqual(BlogPostPage.objects.live().count(), 2)
         self.assertEqual(
             list(WagtailImage.objects.order_by("id").values_list("id", flat=True)),
@@ -58,7 +64,7 @@ class ImportPortfolioCommandTests(APITestCase):
 
         certs_resp = self.client.get("/api/v2/certifications/?limit=100")
         self.assertEqual(certs_resp.status_code, 200)
-        self.assertEqual(len(certs_resp.json()["items"]), 22)
+        self.assertEqual(len(certs_resp.json()["items"]), 33)
 
         proj_resp = self.client.get("/api/v2/projects/")
         self.assertEqual(proj_resp.status_code, 200)
