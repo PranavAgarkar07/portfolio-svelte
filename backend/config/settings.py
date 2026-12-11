@@ -44,7 +44,7 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "DJANGO_ALLOWED_HOSTS",
-        "api.agarkar.tech,agarkarportfolio.pythonanywhere.com,agarkar.tech,localhost,127.0.0.1",
+        "api.agarkar.tech,agarkarportfolio.pythonanywhere.com,agarkar.tech,pranavportfolioapi-gza2e7a3ekb2accv.indiasouthcentral-01.azurewebsites.net,localhost,127.0.0.1",
     ).split(",")
     if host.strip()
 ]
@@ -242,7 +242,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Wagtail CMS & API v2
 WAGTAIL_SITE_NAME = "Pranav Agarkar Portfolio"
-WAGTAILADMIN_BASE_URL = os.getenv("WAGTAILADMIN_BASE_URL", "https://api.agarkar.tech")
+WAGTAILADMIN_BASE_URL = os.getenv("WAGTAILADMIN_BASE_URL", "https://pranavportfolioapi-gza2e7a3ekb2accv.indiasouthcentral-01.azurewebsites.net")
 WAGTAILDOCS_SERVE_METHOD = "redirect"
 WAGTAILAPI_LIMIT_MAX = 100
 WAGTAILIMAGES_EXTENSIONS = ["gif", "jpg", "jpeg", "png", "webp"]
@@ -266,7 +266,7 @@ CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
         "CSRF_TRUSTED_ORIGINS",
-        "https://api.agarkar.tech,https://agarkarportfolio.pythonanywhere.com,https://agarkar.tech",
+        "https://api.agarkar.tech,https://agarkarportfolio.pythonanywhere.com,https://agarkar.tech,https://pranavportfolioapi-gza2e7a3ekb2accv.indiasouthcentral-01.azurewebsites.net",
     ).split(",")
     if origin.strip()
 ]

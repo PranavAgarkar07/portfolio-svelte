@@ -220,8 +220,7 @@
     });
     const connectOrigins = [
         "'self'",
-        "https://api.agarkar.tech",
-        "https://agarkarportfolio.pythonanywhere.com",
+        "https://pranavportfolioapi-gza2e7a3ekb2accv.indiasouthcentral-01.azurewebsites.net",
         "https://agarkar.tech",
         "https://api.github.com",
         ...(API_BASE_URL ? [API_BASE_URL] : []),

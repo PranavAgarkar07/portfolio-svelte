@@ -427,7 +427,7 @@ export async function submitContactInquiry(payload: ContactPayload): Promise<Con
     return {
       ok: false,
       kind: 'network',
-      message: 'Could not reach api.agarkar.tech right now. You can open your email app directly below.',
+      message: `Could not reach ${API_BASE_URL} right now. You can open your email app directly below.`,
     };
   }
 }

@@ -6,7 +6,7 @@ export const API_BASE_URL = (
   ENV_API_URL && ENV_API_URL.trim()
     ? ENV_API_URL.trim()
     : PROD
-      ? 'https://api.agarkar.tech'
+      ? 'https://pranavportfolioapi-gza2e7a3ekb2accv.indiasouthcentral-01.azurewebsites.net'
       : 'http://localhost:8000'
 ).replace(/\/+$/, '');
 
