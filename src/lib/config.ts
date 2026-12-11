@@ -1,4 +1,18 @@
 const PROD = import.meta.env.PROD;
+const ENV_API_URL = (import.meta.env as Record<string, string | undefined>).VITE_API_BASE_URL;
+
+export const API_BASE_URL = (
+  ENV_API_URL && ENV_API_URL.trim()
+    ? ENV_API_URL.trim()
+    : PROD
+      ? 'https://api.agarkar.tech'
+      : 'http://localhost:8000'
+).replace(/\/+$/, '');
+
+export function getResumeUrl(source?: string): string {
+  const qs = source ? `?source=${encodeURIComponent(source)}` : '';
+  return `${API_BASE_URL}/api/v1/resume/${qs}`;
+}
 
 export const SITE = {
   url: PROD

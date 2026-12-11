@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { submitContactInquiry } from "$lib/api/portfolio";
+
     const MAILTO = "mailto:pranavagarkar8@gmail.com";
     const EMAIL = "pranavagarkar8@gmail.com";
 
@@ -6,18 +8,38 @@
     let email = $state("");
     let topic = $state("general");
     let message = $state("");
+    let website = $state("");
     let submitting = $state(false);
     let success = $state(false);
     let errorMsg = $state("");
+    let networkFallback = $state(false);
+    let serverFieldErrors = $state<Partial<Record<"name" | "email" | "message", string>>>({});
     let emailCopied = $state(false);
 
     let nameTouched = $state(false);
     let emailTouched = $state(false);
     let messageTouched = $state(false);
 
-    let nameError = $derived(nameTouched && !name.trim() ? "Name is required" : "");
-    let emailError = $derived(emailTouched && !email.trim() ? "Email is required" : emailTouched && !/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(email.trim()) ? "Invalid email format" : "");
-    let messageError = $derived(messageTouched && !message.trim() ? "Message is required" : messageTouched && message.trim().length < 10 ? "At least 10 characters" : "");
+    let nameError = $derived(
+        serverFieldErrors.name || (nameTouched && !name.trim() ? "Name is required" : "")
+    );
+    let emailError = $derived(
+        serverFieldErrors.email ||
+            (emailTouched && !email.trim()
+                ? "Email is required"
+                : emailTouched &&
+                    !/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(email.trim())
+                  ? "Invalid email format"
+                  : "")
+    );
+    let messageError = $derived(
+        serverFieldErrors.message ||
+            (messageTouched && !message.trim()
+                ? "Message is required"
+                : messageTouched && message.trim().length < 10
+                  ? "At least 10 characters"
+                  : "")
+    );
 
     let fieldsCompleted = $derived([name.trim(), email.trim(), message.trim()].filter(Boolean).length);
     let totalRequired = 3;
@@ -62,24 +84,60 @@
         return "";
     }
 
-    function openMailto(): void {
-        const err = validate();
-        if (err) { errorMsg = err; return; }
-        submitting = true;
-        errorMsg = "";
-
+    function mailtoHref(): string {
         const subject = encodeURIComponent(`Portfolio Contact: ${topic}`);
         const body = encodeURIComponent(
             `Name: ${name.trim()}\nEmail: ${email.trim()}\nTopic: ${topic}\n\n${message.trim()}`
         );
-        const url = `${MAILTO}?subject=${subject}&body=${body}`;
-        window.open(url, '_blank');
+        return `${MAILTO}?subject=${subject}&body=${body}`;
+    }
 
-        success = true;
-        name = ""; email = ""; topic = "general"; message = "";
-        nameTouched = false; emailTouched = false; messageTouched = false;
-        clearDraft();
-        setTimeout(() => { submitting = false; success = false; }, 6000);
+    async function submitForm(): Promise<void> {
+        if (submitting || success) return;
+        serverFieldErrors = {};
+        networkFallback = false;
+        const err = validate();
+        if (err) { errorMsg = err; return; }
+
+        submitting = true;
+        errorMsg = "";
+
+        const result = await submitContactInquiry({
+            name: name.trim(),
+            email: email.trim(),
+            subject: topic,
+            message: message.trim(),
+            website,
+        });
+
+        submitting = false;
+
+        if (result.ok) {
+            success = true;
+            name = "";
+            email = "";
+            topic = "general";
+            message = "";
+            website = "";
+            nameTouched = false;
+            emailTouched = false;
+            messageTouched = false;
+            clearDraft();
+            setTimeout(() => {
+                success = false;
+            }, 6000);
+            return;
+        }
+
+        if (result.fieldErrors) {
+            serverFieldErrors = {
+                name: result.fieldErrors.name,
+                email: result.fieldErrors.email,
+                message: result.fieldErrors.message,
+            };
+        }
+        errorMsg = result.message;
+        networkFallback = result.kind === "network" || result.kind === "server" || result.kind === "throttled";
     }
 
     async function copyEmail(): Promise<void> {
@@ -101,7 +159,18 @@
     }
 </script>
 
-<div class="contact-form">
+<form
+    class="contact-form"
+    onsubmit={(e) => {
+        e.preventDefault();
+        void submitForm();
+    }}
+    novalidate
+>
+    <div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+        <label for="website-hp">Website</label>
+        <input id="website-hp" name="website" type="text" tabindex="-1" autocomplete="off" bind:value={website} />
+    </div>
     <div class="form-progress" aria-hidden="true">
         <div class="form-progress-track">
             <div class="form-progress-fill" style="width: {(fieldsCompleted / totalRequired) * 100}%"></div>
@@ -127,7 +196,7 @@
                         disabled={submitting}
                         autocomplete="name"
                         onblur={() => nameTouched = true}
-                        oninput={() => { nameTouched = true; errorMsg = ""; saveDraft(); }}
+                        oninput={() => { nameTouched = true; errorMsg = ""; serverFieldErrors = { ...serverFieldErrors, name: undefined }; saveDraft(); }}
                     />
                     <span class="input-accent"></span>
                 </div>
@@ -146,7 +215,7 @@
                         disabled={submitting}
                         autocomplete="email"
                         onblur={() => emailTouched = true}
-                        oninput={() => { emailTouched = true; errorMsg = ""; saveDraft(); }}
+                        oninput={() => { emailTouched = true; errorMsg = ""; serverFieldErrors = { ...serverFieldErrors, email: undefined }; saveDraft(); }}
                     />
                     <span class="input-accent"></span>
                 </div>
@@ -230,7 +299,7 @@
                     disabled={submitting}
                     autocomplete="off"
                     onblur={() => messageTouched = true}
-                    oninput={() => { messageTouched = true; errorMsg = ""; saveDraft(); }}
+                    oninput={() => { messageTouched = true; errorMsg = ""; serverFieldErrors = { ...serverFieldErrors, message: undefined }; saveDraft(); }}
                 ></textarea>
                 <span class="input-accent"></span>
             </div>
@@ -243,9 +312,8 @@
             class="submit-btn"
             class:sending={submitting}
             class:done={success}
-            onclick={openMailto}
             disabled={submitting || success}
-            type="button"
+            type="submit"
         >
             {#if submitting}
                 <span class="btn-content">
@@ -279,6 +347,20 @@
                 </svg>
                 <span>{errorMsg}</span>
             </div>
+            {#if networkFallback}
+                <div class="server-down-banner">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="M22 4L12 13 2 4"></path>
+                    </svg>
+                    <div class="sdb-content">
+                        <span class="sdb-title">Direct Fallback</span>
+                        <span class="sdb-text">Prefer sending via your email app? Your draft is preserved.</span>
+                    </div>
+                    <a href={mailtoHref()} target="_blank" rel="noopener" class="sdb-cta">Email App</a>
+                    <button type="button" class="sdb-retry" onclick={() => void submitForm()}>Retry</button>
+                </div>
+            {/if}
         {/if}
     </div>
 
@@ -291,7 +373,7 @@
             Typically responds within 24 hours
         </span>
     </div>
-</div>
+</form>
 
 <style>
     .contact-form {

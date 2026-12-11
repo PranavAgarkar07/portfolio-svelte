@@ -1,0 +1,14 @@
+{
+  "title": "Connecting to a MongoDB Database Using the MongoDB Shell",
+  "issuer": "MongoDB University",
+  "date": "2026-12-05",
+  "note": "Certificate ID MDBwij8strri7",
+  "credential_url": "",
+  "tags": [
+    "MongoDB",
+    "mongosh",
+    "Shell"
+  ],
+  "is_verified": true,
+  "file": "Connecting-to-MongoDB-Using-Shell.pdf"
+}

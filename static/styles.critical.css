@@ -19,6 +19,8 @@
     --toc-bg: rgba(255,255,255,0.03);
     --author-bio-bg: rgba(255,255,255,0.02);
     --grid-line: rgba(255, 255, 255, 0.08);
+    --field-frame: rgba(255, 255, 255, 0.09);
+    --field-mark: rgba(255, 255, 255, 0.34);
     --font-heading: 'Clash Display', sans-serif;
     --font-body: 'Space Grotesk', sans-serif;
     --nav-height: 80px;
@@ -91,19 +93,7 @@ body {
     pointer-events: none;
 }
 
-.background-gradient {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
-    background-image:
-        linear-gradient(var(--grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-    background-size: 50px 50px;
-    z-index: -1;
-    pointer-events: none;
-}
+/* Legacy dot-matrix rules removed in favor of InteractiveBackdrop.svelte */
 
 h1, h2, h3, h4 {
     font-family: var(--font-heading);

@@ -1,0 +1,14 @@
+{
+  "title": "MongoDB Aggregation",
+  "issuer": "MongoDB University",
+  "date": "2026-12-07",
+  "note": "Certificate ID MDBqozwimboal",
+  "credential_url": "",
+  "tags": [
+    "MongoDB",
+    "Aggregation",
+    "Pipelines"
+  ],
+  "is_verified": true,
+  "file": "MongoDB-Aggregation.pdf"
+}

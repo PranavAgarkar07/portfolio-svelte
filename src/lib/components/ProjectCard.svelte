@@ -2,32 +2,29 @@
     import { onMount } from "svelte";
     import { Lightbox } from "lightbox3";
     import { Badge, Tag, Icon, type IconName } from "$lib/components/ui";
+    import { resolveMediaUrl } from "$lib/api/portfolio";
     import { repoFullNameFromUrl, type RepoStats } from "$lib/utils/gh-stats";
-
-    interface Image {
-        src: string;
-        alt: string;
-    }
+    import type { PortfolioProject, ProjectTelemetry } from "$lib/types";
 
     interface Props {
-        project: {
-            name: string;
-            description: string;
-            tags: string[];
-            isLive: boolean;
-            featured?: boolean;
-            seriesTag?: string;
-            githubStars?: number;
-            images?: Image[];
-            links: Array<{ label: string; url: string; icon: string }>;
-        };
+        project: PortfolioProject;
         index: number;
         eager?: boolean;
-        /** Live GitHub engagement — stars + forks synced from api.github.com. */
+        /** Legacy GitHub fallback stats (stars + forks). */
         stats?: RepoStats | null;
+        /** Cached backend telemetry (stars, forks, latest commit, demo latency). */
+        telemetry?: ProjectTelemetry | null;
+        onOpenDetails?: (project: PortfolioProject) => void;
     }
 
-    let { project, index, eager = false, stats = null }: Props = $props();
+    let {
+        project,
+        index,
+        eager = false,
+        stats = null,
+        telemetry = null,
+        onOpenDetails,
+    }: Props = $props();
     let currentSlide = $state(0);
     let carousel = $state<HTMLDivElement | null>(null);
     let cardEl = $state<HTMLElement | null>(null);
@@ -37,6 +34,26 @@
 
     let repoUrl = $derived(
         project.links.find((l) => !!repoFullNameFromUrl(l.url))?.url ?? ""
+    );
+
+    let effectiveStars = $derived(
+        telemetry?.github_stars ?? stats?.stars ?? project.githubStars ?? null
+    );
+    let effectiveForks = $derived(
+        typeof telemetry?.extra?.forks_count === "number"
+            ? telemetry.extra.forks_count
+            : (stats?.forks ?? null)
+    );
+    let demoLatency = $derived(telemetry?.demo_latency_ms ?? null);
+    let demoHealthy = $derived(
+        telemetry?.demo_status_code != null
+            ? telemetry.demo_status_code >= 200 && telemetry.demo_status_code < 400
+            : project.isLive
+    );
+    let commitTooltip = $derived(
+        telemetry?.latest_commit_sha
+            ? `Latest commit ${telemetry.latest_commit_sha.slice(0, 7)}: ${telemetry.latest_commit_message}`
+            : "Engagement synced from cached GitHub telemetry"
     );
 
     function handleKeyDown(e: KeyboardEvent) {
@@ -148,37 +165,44 @@
                 href={repoUrl}
                 target="_blank"
                 rel="noopener"
-                title="Engagement synced live from the GitHub API"
-                aria-label={stats
-                    ? `GitHub repository: ${stats.stars} stars, ${stats.forks} forks`
-                    : `GitHub repository: ${project.githubStars ?? 0} stars`}
+                title={commitTooltip}
+                aria-label={effectiveForks !== null
+                    ? `GitHub repository: ${effectiveStars ?? 0} stars, ${effectiveForks} forks`
+                    : `GitHub repository: ${effectiveStars ?? 0} stars`}
             >
                 <span class="gh-stat">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                     </svg>
-                    <span class="gh-stat-num">{stats ? stats.stars : project.githubStars ?? 0}</span>
+                    <span class="gh-stat-num">{effectiveStars ?? 0}</span>
                 </span>
-                {#if stats}
+                {#if effectiveForks !== null}
                     <span class="gh-stat gh-stat-fork">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><circle cx="18" cy="6" r="3" />
                             <path d="M18 9v1a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9" />
                             <path d="M12 12v3" />
                         </svg>
-                        <span class="gh-stat-num">{stats.forks}</span>
+                        <span class="gh-stat-num">{effectiveForks}</span>
                     </span>
                 {/if}
             </a>
-        {:else}
+        {:else if effectiveStars !== null}
             <span class="gh-stats">
                 <span class="gh-stat">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                     </svg>
-                    <span class="gh-stat-num">{project.githubStars}</span>
+                    <span class="gh-stat-num">{effectiveStars}</span>
                 </span>
             </span>
+        {/if}
+    {/snippet}
+    {#snippet liveBadge()}
+        {#if demoHealthy}
+            <Badge variant="live">{demoLatency !== null ? `LIVE · ${demoLatency}ms` : "LIVE"}</Badge>
+        {:else}
+            <Badge variant="offline">OFFLINE</Badge>
         {/if}
     {/snippet}
     {#if project.featured}
@@ -188,20 +212,22 @@
                 {#if project.images && project.images.length > 0}
                     <div class="carousel-track" bind:this={carousel}>
                         {#each project.images as img, i}
+                            {@const imgSrc = resolveMediaUrl(img.src)}
+                            {@const fullSrc = resolveMediaUrl(img.fullSrc || img.src)}
                             <a
-                                href={img.src}
+                                href={fullSrc}
                                 data-lightbox={galleryName}
-                                data-caption={img.alt}
+                                data-caption={img.caption || img.alt}
                                 class="carousel-slide"
                                 class:active={i === currentSlide}
                                 aria-label="View {img.alt} full size"
                                 onclick={(e) => {
                                     e.preventDefault();
-                                    (Lightbox as any).instance.open(img.src, e.currentTarget);
+                                    (Lightbox as any).instance.open(fullSrc, e.currentTarget);
                                 }}
                             >
                                 <img
-                                    src={img.src}
+                                    src={imgSrc}
                                     alt={img.alt}
                                     class="carousel-img"
                                     width="600"
@@ -242,11 +268,7 @@
                         <span class="project-number">PRJ {String(index + 1).padStart(2, "0")}</span>
                         <span class="featured-badge" aria-label="Featured project">FEATURED</span>
                         <span class="badge-align">
-                            {#if project.isLive}
-                                <Badge variant="live">LIVE</Badge>
-                            {:else}
-                                <Badge variant="offline">OFFLINE</Badge>
-                            {/if}
+                            {@render liveBadge()}
                         </span>
                     </div>
                     <h3 class="project-title featured-title">{project.name}</h3>
@@ -268,6 +290,15 @@
                             <span class="link-arrow-icon"><Icon name="arrow-up-right" size={12} /></span>
                         </a>
                     {/each}
+                    {#if onOpenDetails}
+                        <button
+                            type="button"
+                            class="card-link card-link-details"
+                            onclick={() => onOpenDetails?.(project)}
+                        >
+                            <span>Case Study</span>
+                        </button>
+                    {/if}
                     {#if repoUrl}
                         {@render ghChip(true)}
                     {:else if project.githubStars != null}
@@ -282,20 +313,22 @@
             {#if project.images && project.images.length > 0}
                 <div class="carousel-track" bind:this={carousel}>
                     {#each project.images as img, i}
+                        {@const imgSrc = resolveMediaUrl(img.src)}
+                        {@const fullSrc = resolveMediaUrl(img.fullSrc || img.src)}
                         <a
-                            href={img.src}
+                            href={fullSrc}
                             data-lightbox={galleryName}
-                            data-caption={img.alt}
+                            data-caption={img.caption || img.alt}
                             class="carousel-slide"
                             class:active={i === currentSlide}
                             aria-label="View {img.alt} full size"
                             onclick={(e) => {
                                 e.preventDefault();
-                                (Lightbox as any).instance.open(img.src, e.currentTarget);
+                                (Lightbox as any).instance.open(fullSrc, e.currentTarget);
                             }}
                         >
                             <img
-                                src={img.src}
+                                src={imgSrc}
                                 alt={img.alt}
                                 class="carousel-img"
                                 width="600"
@@ -338,11 +371,7 @@
                         <span class="series-tag" title="Part of the {project.seriesTag}">{project.seriesTag.split(' ')[0].toUpperCase()}</span>
                     {/if}
                     <span class="badge-align">
-                        {#if project.isLive}
-                            <Badge variant="live">LIVE</Badge>
-                        {:else}
-                            <Badge variant="offline">OFFLINE</Badge>
-                        {/if}
+                        {@render liveBadge()}
                         </span>
                     </div>
                     <h3 class="project-title featured-title">{project.name}</h3>
@@ -367,6 +396,15 @@
                         <span class="link-arrow-icon"><Icon name="arrow-up-right" size={12} /></span>
                     </a>
                 {/each}
+                {#if onOpenDetails}
+                    <button
+                        type="button"
+                        class="card-link card-link-details"
+                        onclick={() => onOpenDetails?.(project)}
+                    >
+                        <span>Case Study</span>
+                    </button>
+                {/if}
                 {#if repoUrl}
                     {@render ghChip(true)}
                 {:else if project.githubStars != null}

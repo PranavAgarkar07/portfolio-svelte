@@ -1,5 +1,7 @@
 <script lang="ts">
+    import { dev } from "$app/environment";
     import { base } from "$app/paths";
+    import { API_BASE_URL } from "$lib/config";
     import { theme } from "$lib/stores/theme";
     import { scrollY } from "$lib/stores/scroll";
     import { onMount } from "svelte";
@@ -7,6 +9,7 @@
     import { initAnalytics, pageview } from "$lib/analytics";
     import type Lenis from "lenis";
     import Header from "$lib/components/Header.svelte";
+    import InteractiveBackdrop from "$lib/components/InteractiveBackdrop.svelte";
     import { portfolioData } from "$lib/data";
 
     let { children } = $props();
@@ -215,11 +218,23 @@
             el.scrollIntoView({ behavior: 'smooth' });
         }
     });
+    const connectOrigins = [
+        "'self'",
+        "https://api.agarkar.tech",
+        "https://api.github.com",
+        ...(API_BASE_URL ? [API_BASE_URL] : []),
+        ...(dev ? ["http://localhost:8000", "http://127.0.0.1:8000"] : []),
+    ];
+    const connectSrc = [...new Set(connectOrigins)].join(" ");
+    const imgSrc = dev
+        ? "'self' data: https: http://localhost:8000 http://127.0.0.1:8000"
+        : "'self' data: https:";
+    const cspContent = `default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https: data:; img-src ${imgSrc}; connect-src ${connectSrc}; frame-src 'none'; object-src 'none'; base-uri 'self'`;
 </script>
 
 <svelte:head>
     <!-- Content Security Policy (static-site meta-tag variant) -->
-    <meta http-equiv="content-security-policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https: data:; img-src 'self' data: https:; connect-src 'self' https://api.github.com; frame-src 'none'; object-src 'none'; base-uri 'self'" />
+    <meta http-equiv="content-security-policy" content={cspContent} />
 
     <!-- Primary Meta -->
     <title>Pranav Agarkar | Fullstack Developer</title>
@@ -303,7 +318,7 @@
 </svelte:head>
 
 
-<div class="background-gradient"></div>
+<InteractiveBackdrop />
 
 <svelte:body />
 

@@ -1,24 +1,92 @@
 <script lang="ts">
+    import { onMount } from "svelte";
+    import { resolveMediaUrl } from "$lib/api/portfolio";
     import type { Certificate } from "$lib/types";
     import { Lightbox } from "lightbox3";
 
-    let { certificate, index }: { certificate: Certificate; index: number } =
-        $props();
+    let {
+        certificate,
+        index,
+        anchor = false,
+        onInspect,
+    }: {
+        certificate: Certificate;
+        index: number;
+        anchor?: boolean;
+        onInspect?: (cert: Certificate) => void;
+    } = $props();
 
     let thumbFailed = $state(false);
     let imageLink: HTMLAnchorElement | undefined = $state();
     let cardEl: HTMLElement | undefined = $state();
+    let foilX = $state("50%");
+    let foilY = $state("50%");
+    let foilActive = $state(false);
+
+    let resolvedFileUrl = $derived(resolveMediaUrl(certificate.file_url));
+    let resolvedImageUrl = $derived(resolveMediaUrl(certificate.image_url));
+
+    onMount(() => {
+        const el = cardEl;
+        if (!el) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const touchOnly = window.matchMedia("(hover: none)").matches;
+        if (reduce || touchOnly) return;
+
+        let raf = 0;
+        const onMove = (e: PointerEvent) => {
+            if (e.pointerType === "touch") return;
+            const cx = e.clientX;
+            const cy = e.clientY;
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+                raf = 0;
+                const rect = el.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const x = cx - rect.left;
+                const y = cy - rect.top;
+                const nx = (x / rect.width - 0.5) * 2;
+                const ny = (y / rect.height - 0.5) * 2;
+                const maxDeg = anchor ? 6 : 4;
+                el.style.transform = `perspective(950px) rotateX(${(-ny * maxDeg).toFixed(2)}deg) rotateY(${(nx * maxDeg).toFixed(2)}deg) translateY(-4px)`;
+                foilX = `${((x / rect.width) * 100).toFixed(1)}%`;
+                foilY = `${((y / rect.height) * 100).toFixed(1)}%`;
+                foilActive = true;
+            });
+        };
+
+        const onLeave = () => {
+            if (raf) {
+                cancelAnimationFrame(raf);
+                raf = 0;
+            }
+            el.style.transform = "";
+            foilActive = false;
+        };
+
+        el.addEventListener("pointermove", onMove, { passive: true });
+        el.addEventListener("pointerleave", onLeave, { passive: true });
+        return () => {
+            if (raf) cancelAnimationFrame(raf);
+            el.removeEventListener("pointermove", onMove);
+            el.removeEventListener("pointerleave", onLeave);
+        };
+    });
 
     function openLightbox(e: MouseEvent) {
         e.preventDefault();
+        if (onInspect) {
+            onInspect(certificate);
+            return;
+        }
         if (certificate.kind === "pdf") {
-            window.open(certificate.file_url, "_blank");
+            window.open(resolvedFileUrl, "_blank");
             return;
         }
         try {
-            (Lightbox as any).instance.open(certificate.image_url, imageLink!);
+            (Lightbox as any).instance.open(resolvedImageUrl, imageLink!);
         } catch {
-            window.open(certificate.image_url, "_blank");
+            window.open(resolvedImageUrl, "_blank");
         }
     }
 
@@ -52,20 +120,23 @@
         return `${month} ${parts[0]}`;
     }
 
-    let showThumb = $derived(!!certificate.image_url && !thumbFailed);
+    let showThumb = $derived(!!resolvedImageUrl && !thumbFailed);
     const isPdf = $derived(certificate.kind === "pdf");
-    const openLabel = $derived(isPdf ? "PDF" : "View");
+    const openLabel = $derived(onInspect ? "Inspect" : isPdf ? "PDF" : "View");
 </script>
 
 <article
     class="cert-card"
+    class:is-anchor={anchor}
     class:has-thumb={showThumb}
-    style="--idx: {index + 1}"
+    class:foil-active={foilActive}
+    style="--idx: {index + 1}; --mx: {foilX}; --my: {foilY};"
     bind:this={cardEl}
 >
-    {#if certificate.image_url}
+    <div class="cert-foil" aria-hidden="true"></div>
+    {#if resolvedImageUrl}
         <a
-            href={isPdf ? certificate.file_url : certificate.image_url}
+            href={isPdf ? resolvedFileUrl : resolvedImageUrl}
             class="cert-image-link"
             data-lightbox={isPdf ? undefined : "certificates"}
             data-caption="{certificate.title} | {certificate.issuer}"
@@ -78,7 +149,7 @@
         >
             {#if showThumb}
                 <img
-                    src={certificate.image_url}
+                    src={resolvedImageUrl}
                     alt="{certificate.title} certificate"
                     class="cert-thumb"
                     loading="lazy"
@@ -165,29 +236,45 @@
             </div>
         {/if}
 
-        {#if certificate.credential_url}
-            <a
-                href={certificate.credential_url}
-                target="_blank"
-                rel="noopener"
-                class="cert-credential"
-            >
-                <span>Verify Credential</span>
-                <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="cert-credential-icon"
-                >
-                    <path d="M7 7h10v10" />
-                    <path d="M7 17 21 3" />
-                </svg>
-            </a>
+        {#if onInspect || certificate.credential_url}
+            <div class="cert-footer-row">
+                {#if onInspect}
+                    <button
+                        type="button"
+                        class="cert-credential cert-inspect-btn"
+                        onclick={() => onInspect?.(certificate)}
+                    >
+                        <span>Inspect Dossier</span>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="cert-credential-icon" aria-hidden="true">
+                            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+                        </svg>
+                    </button>
+                {/if}
+                {#if certificate.credential_url}
+                    <a
+                        href={certificate.credential_url}
+                        target="_blank"
+                        rel="noopener"
+                        class="cert-credential"
+                    >
+                        <span>Verify</span>
+                        <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="cert-credential-icon"
+                        >
+                            <path d="M7 7h10v10" />
+                            <path d="M7 17 21 3" />
+                        </svg>
+                    </a>
+                {/if}
+            </div>
         {/if}
     </div>
 </article>
@@ -200,15 +287,58 @@
         flex-direction: column;
         height: 100%;
         background: var(--surface-dark, #0d1117);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-left: 3px solid rgba(255, 68, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 3px solid rgba(255, 68, 0, 0.45);
         position: relative;
+        transform-style: preserve-3d;
+        will-change: transform;
         transition:
-            transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
             box-shadow 0.35s ease,
             border-color 0.35s ease;
         animation: cardEnter 0.5s both cubic-bezier(0.16, 1, 0.3, 1);
         animation-delay: calc(var(--idx, 0) * 0.06s);
+    }
+
+    .cert-card.is-anchor {
+        border-color: rgba(255, 68, 0, 0.24);
+        border-left: 4px solid var(--accent, #ff4400);
+        box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .cert-foil {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 4;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        mix-blend-mode: overlay;
+        background: radial-gradient(
+            260px circle at var(--mx, 50%) var(--my, 50%),
+            rgba(255, 255, 255, 0.32) 0%,
+            rgba(255, 110, 40, 0.22) 28%,
+            rgba(56, 189, 248, 0.14) 54%,
+            transparent 76%
+        );
+    }
+
+    .cert-card.foil-active .cert-foil {
+        opacity: 1;
+    }
+
+    .cert-footer-row {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: auto;
+        flex-wrap: wrap;
+    }
+
+    .cert-inspect-btn {
+        appearance: none;
+        background: transparent;
+        border: none;
+        cursor: pointer;
     }
 
     @keyframes cardEnter {
@@ -730,13 +860,17 @@
     }
 
     :where(:global(body.light-mode)) .cert-credential {
-        color: rgba(0, 0, 0, 0.37);
-        border-top-color: rgba(0, 0, 0, 0.04);
+        color: #3f3f46;
+        border-top-color: rgba(0, 0, 0, 0.1);
+    }
+
+    :where(:global(body.light-mode)) .cert-credential-icon {
+        opacity: 0.75;
     }
 
     :where(:global(body.light-mode)) .cert-credential:hover {
-        color: var(--light-accent, #d94100);
-        border-top-color: rgba(217, 65, 0, 0.3);
+        color: #b33600;
+        border-top-color: rgba(179, 54, 0, 0.38);
     }
 
     :where(:global(body.light-mode)) .cert-image-index {

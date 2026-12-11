@@ -106,6 +106,7 @@ const CERT_CATEGORY_LABELS = {
   '03_Trainings_and_Courses': 'Trainings & Courses',
   '04_Events_and_Participation': 'Events & Participation',
   '05_Datacamp': 'DataCamp',
+  '06_MongoDB': 'MongoDB',
 };
 
 function buildCerts() {

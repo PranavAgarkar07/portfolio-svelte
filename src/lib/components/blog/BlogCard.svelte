@@ -1,20 +1,24 @@
 <script lang="ts">
   import { base } from '$app/paths';
+  import { resolveMediaUrl } from '$lib/api/portfolio';
   import type { BlogPost } from '$lib/types';
   import { formatDate } from '$lib/utils/format';
-  import { readingTime } from '$lib/utils/markdown';
+  import { readingTimeFromPost } from '$lib/utils/markdown';
 
   let {
     post,
     index = 0,
     featured = false,
   }: { post: BlogPost; index?: number; featured?: boolean } = $props();
+
+  let coverSrc = $derived(resolveMediaUrl(post.cover_image));
+  let readTimeLabel = $derived(readingTimeFromPost(post.content_md, post.body_blocks));
 </script>
 
 <a href="{base}/blog/{post.slug}" class="blog-card" class:featured>
-  {#if post.cover_image}
+  {#if coverSrc}
     <div class="card-image">
-      <img src={`${base}${post.cover_image}`} alt={post.title} loading="lazy" decoding="async" />
+      <img src={coverSrc} alt={post.title} loading="lazy" decoding="async" />
       <span class="card-chip card-chip-idx" aria-hidden="true">
         {String(index + 1).padStart(2, "0")}
       </span>
@@ -41,7 +45,7 @@
     <div class="card-meta">
       <span class="card-meta-name">{post.author_name}</span>
       <span class="card-meta-dot" aria-hidden="true">&middot;</span>
-      <span class="card-meta-item">{readingTime(post.content_md)}</span>
+      <span class="card-meta-item">{readTimeLabel}</span>
     </div>
   </div>
 </a>

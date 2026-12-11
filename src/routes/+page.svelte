@@ -1,14 +1,21 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { base } from "$app/paths";
+    import { getResumeUrl } from "$lib/config";
     import { ensureGsap, motionAllowed } from "$lib/motion";
 
-    import { theme } from "$lib/stores/theme";
     import { portfolioData } from "$lib/data";
     import { certsData } from '$data/certs';
+    import {
+        fetchCertificationsFromApi,
+        fetchProjectTelemetry,
+        fetchProjectsFromApi,
+        slugifyName,
+    } from "$lib/api/portfolio";
     import Hero from "$lib/components/Hero.svelte";
     import About from "$lib/components/About.svelte";
     import ProjectCard from "$lib/components/ProjectCard.svelte";
+    import ProjectCaseStudyModal from "$lib/components/ProjectCaseStudyModal.svelte";
     import CertificateShowcase from "$lib/components/CertificateShowcase.svelte";
 
     import Skills from "$lib/components/Skills.svelte";
@@ -20,14 +27,21 @@
     import SectionHeader from "$lib/components/ui/SectionHeader/SectionHeader.svelte";
     import Card from "$lib/components/ui/Card/Card.svelte";
     import type { IconName } from "$lib/components/ui/Icon/Icon.svelte";
-    import type { Certificate } from "$lib/types";
-    import FeedbackMarquee from "$lib/components/feedback/FeedbackMarquee.svelte";
+    import type { Certificate, PortfolioProject, ProjectTelemetry } from "$lib/types";
     import { fetchRepoStats, repoFullNameFromUrl, type RepoStats } from "$lib/utils/gh-stats";
 
-    const { profile, about, skills, projects } = portfolioData;
+    const { profile, about, skills } = portfolioData;
+    const fallbackProjects: PortfolioProject[] = portfolioData.projects.map((p) => ({
+        ...p,
+        slug: slugifyName(p.name),
+    }));
 
+    let projects = $state<PortfolioProject[]>(fallbackProjects);
     let certificates = $state<Certificate[]>(certsData);
-    let prefersReducedMotion = $state(false);
+    let telemetryBySlug = $state<Record<string, ProjectTelemetry>>({});
+    let telemetryByRepo = $state<Record<string, ProjectTelemetry>>({});
+    let selectedProject = $state<PortfolioProject | null>(null);
+    let certShowcase: ReturnType<typeof CertificateShowcase> | undefined = $state();
     let emailCopied = $state(false);
     async function copyEmail() {
         try {
@@ -37,11 +51,20 @@
         } catch { /* ignore */ }
     }
 
-    // GitHub engagement (stars + forks) synced live from the public REST
-    // API — replaces the like counter that required the removed Go API.
+    // Fallback GitHub engagement synced client-side if cached backend telemetry is unavailable.
     let repoStats = $state<Record<string, RepoStats | null>>({});
 
-    function statsFor(project: (typeof projects)[number]): RepoStats | null {
+    function telemetryFor(project: PortfolioProject): ProjectTelemetry | null {
+        const slug = project.slug || slugifyName(project.name);
+        if (slug && telemetryBySlug[slug]) return telemetryBySlug[slug];
+        for (const link of project.links) {
+            const repo = repoFullNameFromUrl(link.url)?.toLowerCase();
+            if (repo && telemetryByRepo[repo]) return telemetryByRepo[repo];
+        }
+        return null;
+    }
+
+    function statsFor(project: PortfolioProject): RepoStats | null {
         for (const link of project.links) {
             const repo = repoFullNameFromUrl(link.url);
             if (repo && repo in repoStats) return repoStats[repo];
@@ -49,11 +72,33 @@
         return null;
     }
 
-    // Below-fold fetches removed — fully frontend stack, no backend.
-    // Badges and marquee required the Go API; likes are now GitHub stats.
-    let belowFoldFired = false;
-    function loadBelowFold() {
-        // No-op: all below-fold data was backend-dependent.
+    function openCaseStudy(project: PortfolioProject) {
+        selectedProject = project;
+        const slug = project.slug || slugifyName(project.name);
+        if (typeof window !== "undefined" && slug) {
+            history.replaceState(null, "", `#project=${encodeURIComponent(slug)}`);
+        }
+    }
+
+    function closeCaseStudy() {
+        selectedProject = null;
+        if (typeof window !== "undefined" && window.location.hash.startsWith("#project=")) {
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+    }
+
+    function openProjectByName(nameOrSlug: string) {
+        const needle = slugifyName(nameOrSlug);
+        const match = projects.find(
+            (p) =>
+                p.name.toLowerCase() === nameOrSlug.toLowerCase() ||
+                (p.slug || slugifyName(p.name)) === needle,
+        );
+        if (match) openCaseStudy(match);
+    }
+
+    function openCertificateByTitle(title: string) {
+        certShowcase?.openCertificateByTitle(title);
     }
 
     const siteUrl = "https://agarkar.tech/";
@@ -64,30 +109,51 @@
     const coverImage = `${siteUrl}og-image.png`;
 
     onMount(() => {
-        prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const applyProjectHash = () => {
+            if (!window.location.hash.startsWith("#project=")) return;
+            const slug = decodeURIComponent(window.location.hash.slice("#project=".length));
+            const match = projects.find((p) => (p.slug || slugifyName(p.name)) === slug);
+            if (match) selectedProject = match;
+        };
+        applyProjectHash();
 
-        // Sync GitHub engagement for every project with a repo link.
-        // Static `githubStars` from data.ts is the prerender/markup
-        // fallback; this only upgrades it once real stats arrive.
-        // gh-stats dedupes, caches 1h per session, and fails soft.
-        const repos = [
-            ...new Set(
-                projects.flatMap((p) =>
-                    p.links
-                        .map((l) => repoFullNameFromUrl(l.url))
-                        .filter((r): r is string => !!r)
-                )
-            ),
-        ];
-        if (repos.length > 0) {
-            fetchRepoStats(repos).then((stats) => (repoStats = stats));
-        }
+        void fetchProjectsFromApi(fallbackProjects, (next) => {
+            if (next.length > 0) {
+                projects = next;
+                applyProjectHash();
+            }
+        });
 
-        // F-P0-4: critical fetch first (certs); everything below the fold
-        // (badges, marquee) waits for the projects section.
+        void fetchProjectTelemetry((items) => {
+            const bySlug: Record<string, ProjectTelemetry> = {};
+            const byRepo: Record<string, ProjectTelemetry> = {};
+            for (const item of items) {
+                if (item.project_slug) bySlug[item.project_slug] = item;
+                const repo = repoFullNameFromUrl(item.repo_url)?.toLowerCase();
+                if (repo) byRepo[repo] = item;
+            }
+            telemetryBySlug = bySlug;
+            telemetryByRepo = byRepo;
+        }).then((ok) => {
+            if (ok) return;
+            // Backend unreachable (e.g. offline local dev) — keep existing GitHub REST fallback.
+            const repos = [
+                ...new Set(
+                    projects.flatMap((p) =>
+                        p.links
+                            .map((l) => repoFullNameFromUrl(l.url))
+                            .filter((r): r is string => !!r)
+                    )
+                ),
+            ];
+            if (repos.length > 0) {
+                void fetchRepoStats(repos).then((stats) => (repoStats = stats));
+            }
+        });
 
-        let belowFoldObserver: IntersectionObserver | null = null;
-        let belowFoldFallback: ReturnType<typeof setTimeout> | undefined;
+        void fetchCertificationsFromApi(certsData, (next) => {
+            if (next.length > 0) certificates = next;
+        });
 
         // F-P0-1/F-P0-2: motion + reveals load dynamically and only when
         // allowed. Content is default-visible; gsap.from() is used so a
@@ -230,7 +296,6 @@
 
         return () => {
             destroyed = true;
-            if (belowFoldFallback) clearTimeout(belowFoldFallback);
             if (handleResize) window.removeEventListener("resize", handleResize);
             if (resizeTimer) clearTimeout(resizeTimer);
             scrollTriggers.forEach((t) => { try { t.kill(); } catch {} });
@@ -282,19 +347,32 @@
     <section id="projects" class="section-container snap-section">
         <SectionHeader title="Featured Projects" count={projects.length} animate />
         <div class="projects-grid" style="margin-top: 1.5rem">
-            {#each projects as project, i}
-                <ProjectCard {project} index={i} eager={i === 0} stats={statsFor(project)} />
+            {#each projects as project, i (project.slug || project.name)}
+                <ProjectCard
+                    {project}
+                    index={i}
+                    eager={i === 0}
+                    telemetry={telemetryFor(project)}
+                    stats={statsFor(project)}
+                    onOpenDetails={openCaseStudy}
+                />
             {/each}
         </div>
     </section>
 
-    <Skills {skills} />
+    <Skills
+        {skills}
+        {projects}
+        {certificates}
+        onOpenProject={openProjectByName}
+        onOpenCertificate={openCertificateByTitle}
+    />
 
     <About {profile} {about} />
 
     <section id="certifications" class="section-container snap-section">
         <SectionHeader title="Certifications" count={certificates.length} animate />
-        <CertificateShowcase certificates={certificates} />
+        <CertificateShowcase bind:this={certShowcase} certificates={certificates} />
     </section>
 
     <section id="contact" class="contact-section snap-section">
@@ -354,7 +432,11 @@
                         <div class="social-links">
                             {#each profile.socials as social}
                                 <a
-                                    href={social.url.startsWith("/") ? `${base}${social.url}` : social.url}
+                                    href={social.name === "Resume"
+                                        ? getResumeUrl("social")
+                                        : social.url.startsWith("/")
+                                          ? `${base}${social.url}`
+                                          : social.url}
                                     target={social.url.startsWith("mailto") ? undefined : "_blank"}
                                     rel="noopener"
                                     class="social-link"
@@ -374,6 +456,12 @@
         </div>
     </section>
 </main>
+
+<ProjectCaseStudyModal
+    project={selectedProject}
+    telemetry={selectedProject ? telemetryFor(selectedProject) : null}
+    onClose={closeCaseStudy}
+/>
 
 <Footer {profile} />
 

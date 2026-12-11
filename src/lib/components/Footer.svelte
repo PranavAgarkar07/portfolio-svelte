@@ -252,6 +252,32 @@
         outline: 2px solid var(--accent);
         outline-offset: 3px;
     }
+    :global(body.light-mode) .footer-social-icon {
+        color: #27272a;
+        border-color: rgba(0, 0, 0, 0.18);
+        background: #ffffff;
+    }
+    :global(body.light-mode) .footer-social-icon:hover {
+        color: #b33600;
+        border-color: #b33600;
+    }
+    :global(body.light-mode) .footer-social-icon.whatsapp {
+        color: #15803d;
+        border-color: rgba(21, 128, 61, 0.35);
+    }
+    :global(body.light-mode) .footer-social-icon.whatsapp:hover {
+        color: #166534;
+        border-color: #15803d;
+        background: rgba(21, 128, 61, 0.08);
+    }
+    :global(body.light-mode) .footer-nav-list a {
+        color: #27272a;
+    }
+    :global(body.light-mode) .footer-cta-link {
+        color: #b33600;
+        border-color: #b33600;
+        background: #ffffff;
+    }
     :global(body.light-mode) .back-to-top {
         background: var(--surface-dark);
         border-color: var(--wire-color);

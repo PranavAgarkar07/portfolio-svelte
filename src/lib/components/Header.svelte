@@ -5,6 +5,7 @@
     import { base } from "$app/paths";
     import { goto, afterNavigate } from "$app/navigation";
     import { page } from "$app/stores";
+    import { getResumeUrl } from "$lib/config";
     import { event } from "$lib/analytics";
 
     function navigateToSection(id: string) {
@@ -32,10 +33,7 @@
     }
 
     let { profile }: Props = $props();
-    let resumeUrl = $derived(
-        base + (profile.socials.find((s) => s.name === "Resume")?.url ||
-            "/Pranav_Agarkar_Resume.pdf"),
-    );
+    let resumeUrl = $derived(getResumeUrl("header"));
     let mobileMenuOpen = $state(false);
     let activeSection = $state("");
     let scrollProgress = $state(0);

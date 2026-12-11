@@ -12,6 +12,8 @@ body.light-mode {
     --accent-hover: #e03d00;
     --accent-glow: rgba(217, 65, 0, 0.12);
     --grid-line: rgba(0, 0, 0, 0.08);
+    --field-frame: rgba(0, 0, 0, 0.11);
+    --field-mark: rgba(0, 0, 0, 0.3);
     --border-color: rgba(0,0,0,0.15);
     --wire-color: #d4d7dd;
     --wire-active: #202024;

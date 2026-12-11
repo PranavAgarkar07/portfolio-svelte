@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount, tick } from "svelte";
+    import { getResumeUrl } from "$lib/config";
 
     let inputValue = $state("");
     let outputLines = $state<Array<{ type: string; content: string }>>([]);
@@ -16,7 +17,7 @@
         "Email:    pranavagarkar8@gmail.com",
         "GitHub:   github.com/PranavAgarkar07",
         "LinkedIn: linkedin.com/in/pranavagarkar",
-        "Resume:   /Pranav_Agarkar_Resume.pdf",
+        "Resume:   " + getResumeUrl("terminal"),
     ];
 
     const commands: Record<string, () => string | string[] | void> = {

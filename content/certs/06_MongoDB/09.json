@@ -1,0 +1,14 @@
+{
+  "title": "MongoDB Transactions",
+  "issuer": "MongoDB University",
+  "date": "2026-12-07",
+  "note": "Certificate ID MDByxg2wgoeji",
+  "credential_url": "",
+  "tags": [
+    "MongoDB",
+    "Transactions",
+    "ACID"
+  ],
+  "is_verified": true,
+  "file": "MongoDB-Transactions.pdf"
+}

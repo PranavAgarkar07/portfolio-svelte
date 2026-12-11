@@ -1,11 +1,19 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { fetchBlogPostsFromApi } from '$lib/api/portfolio';
   import type { BlogPost } from '$lib/types';
   import BlogCard from '$lib/components/blog/BlogCard.svelte';
   import Seo from '$lib/components/Seo.svelte';
   import { SITE } from '$lib/config';
   import { blogData } from '$data/blog';
 
-  const posts: BlogPost[] = blogData;
+  let posts = $state<BlogPost[]>(blogData);
+
+  onMount(() => {
+    void fetchBlogPostsFromApi(blogData, (next) => {
+      if (next.length > 0) posts = next;
+    });
+  });
 
   let selectedTag = $state('');
 

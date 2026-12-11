@@ -1,5 +1,91 @@
+export interface ImageRenditionVariant {
+  url: string;
+  width: number;
+  height: number;
+}
+
+export interface ImageRenditionSummary {
+  id: number;
+  title: string;
+  url: string;
+  width: number;
+  height: number;
+  alt: string;
+  webp?: ImageRenditionVariant;
+  thumb?: ImageRenditionVariant;
+}
+
+export interface StreamFieldBlock {
+  id?: string;
+  type: 'prose' | 'markdown' | 'code' | 'image' | 'metric' | 'link' | 'callout' | 'evidence' | string;
+  value: unknown;
+}
+
+export interface ProjectImage {
+  src: string;
+  fullSrc?: string;
+  thumbSrc?: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface ProjectLink {
+  label: string;
+  url: string;
+  icon: string;
+}
+
+export interface PortfolioProject {
+  id?: number;
+  slug?: string;
+  name: string;
+  description: string;
+  tags: string[];
+  isLive: boolean;
+  featured?: boolean;
+  seriesTag?: string;
+  githubStars?: number;
+  images?: ProjectImage[];
+  links: ProjectLink[];
+  details?: StreamFieldBlock[];
+}
+
+export interface ProjectTelemetry {
+  project_id: number;
+  project_slug: string;
+  project_title: string;
+  repo_url: string;
+  live_url: string;
+  is_live: boolean;
+  github_stars_seed: number;
+  github_stars: number | null;
+  latest_commit_sha: string;
+  latest_commit_message: string;
+  latest_commit_at: string | null;
+  latest_commit_url: string;
+  demo_status_code: number | null;
+  demo_latency_ms: number | null;
+  demo_checked_at: string | null;
+  extra: {
+    forks_count?: number;
+    open_issues_count?: number;
+    default_branch?: string;
+    [key: string]: unknown;
+  };
+  updated_at: string;
+}
+
+export interface ContactPayload {
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  website?: string;
+}
+
 export interface Certificate {
   id: number;
+  slug?: string;
   title: string;
   issuer: string;
   date: string;
@@ -11,12 +97,12 @@ export interface Certificate {
   category_rank: number;
   /** Document type: "pdf" opens in a new tab; "image" opens in the lightbox. */
   kind: "pdf" | "image";
-  /** Static path of the actual document (committed to static/certs/). */
+  /** Static path or Neon Object Storage URL of the actual document. */
   file_url: string;
   /** Small evidence line, e.g. "AICTE ID 2335036 · 6 weeks". */
   note: string;
   credential_url: string;
-  /** Display thumbnail — generated first-page JPG for PDFs, the file itself for images. */
+  /** Display thumbnail URL. */
   image_url: string;
   tags: string[];
   is_verified: boolean;
@@ -28,6 +114,7 @@ export interface Certificate {
   bundle_label: string;
   /** True for the one certificate that represents the collapsed bundle. */
   bundle_master: boolean;
+  details?: StreamFieldBlock[];
 }
 
 export interface Badge {
@@ -47,6 +134,7 @@ export interface SkillItem {
   icon: string;
   level: string;
   projects?: string[];
+  certificates?: string[];
 }
 
 export interface User {
@@ -69,6 +157,7 @@ export interface BlogPost {
   slug: string;
   title: string;
   content_md: string;
+  body_blocks?: StreamFieldBlock[];
   excerpt: string;
   cover_image: string;
   images?: BlogImage[];

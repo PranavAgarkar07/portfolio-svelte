@@ -1,27 +1,45 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { page } from '$app/stores';
   import { base } from '$app/paths';
+  import { fetchBlogPostsFromApi, resolveMediaUrl } from '$lib/api/portfolio';
   import type { BlogPost } from '$lib/types';
-  import { renderMarkdown, readingTime, extractHeadings } from '$lib/utils/markdown';
+  import { renderMarkdown, readingTimeFromPost, extractHeadings } from '$lib/utils/markdown';
   import { formatDate } from '$lib/utils/format';
   import ImageGallery from '$lib/components/blog/ImageGallery.svelte';
+  import StreamFieldRenderer from '$lib/components/cms/StreamFieldRenderer.svelte';
   import Seo from '$lib/components/Seo.svelte';
   import { blogData } from '$data/blog';
   import { SITE } from '$lib/config';
 
-  const allPosts: BlogPost[] = blogData;
+  let allPosts = $state<BlogPost[]>(blogData);
+
+  onMount(() => {
+    void fetchBlogPostsFromApi(blogData, (next) => {
+      if (next.length > 0) allPosts = next;
+    });
+  });
 
   // Adjacent posts for the bottom navigation (newest → oldest ordering)
-  const sortedPosts = [...allPosts].sort((a, b) =>
-    (b.published_at || b.created_at).localeCompare(a.published_at || a.created_at)
+  let sortedPosts = $derived(
+    [...allPosts].sort((a, b) =>
+      (b.published_at || b.created_at).localeCompare(a.published_at || a.created_at)
+    )
   );
 
   let slug = $derived($page.params.slug);
   let post = $derived<BlogPost | null>(
     slug ? (allPosts.find((p: BlogPost) => p.slug === slug) ?? null) : null
   );
-  let rendered = $derived(post?.content_md ? renderMarkdown(post.content_md) : '');
+  let hasStreamBlocks = $derived(Boolean(post?.body_blocks && post.body_blocks.length > 0));
+  let rendered = $derived(!hasStreamBlocks && post?.content_md ? renderMarkdown(post.content_md) : '');
   let headings = $derived(post?.content_md ? extractHeadings(post.content_md) : []);
+  let coverSrc = $derived(resolveMediaUrl(post?.cover_image));
+  let seoImage = $derived(
+    coverSrc
+      ? (/^https?:\/\//i.test(coverSrc) ? coverSrc : `${SITE.url}${coverSrc}`)
+      : SITE.image
+  );
   let postIndex = $derived(slug ? sortedPosts.findIndex(p => p.slug === slug) : -1);
   let newerPost = $derived(postIndex > 0 ? sortedPosts[postIndex - 1] : null);
   let olderPost = $derived(
@@ -109,7 +127,7 @@
   <Seo
     title={post.title}
     description={post.excerpt}
-    image={post.cover_image ? `${SITE.url}${post.cover_image}` : SITE.image}
+    image={seoImage}
     url={`${SITE.url}/blog/${post.slug}`}
     type="article"
     publishedTime={post.published_at || post.created_at}
@@ -120,7 +138,7 @@
       "@type": "BlogPosting",
       "headline": escapeJsonLd(post.title),
       "description": escapeJsonLd(post.excerpt),
-      "image": escapeJsonLd(post.cover_image || SITE.image),
+      "image": escapeJsonLd(seoImage),
       "url": escapeJsonLd(`${SITE.url}/blog/${post.slug}`),
       "datePublished": post.published_at || post.created_at,
       "dateModified": post.updated_at,
@@ -168,14 +186,14 @@
             {/if}
             <time>{formatDate(post.published_at || post.created_at)}</time>
             <span class="meta-sep" aria-hidden="true">&middot;</span>
-            <span>{readingTime(post.content_md)}</span>
+            <span>{readingTimeFromPost(post.content_md, post.body_blocks)}</span>
           </div>
         </header>
 
-        {#if post.cover_image}
+        {#if coverSrc}
           <figure class="hero-image">
             <img
-              src={`${base}${post.cover_image}`}
+              src={coverSrc}
               alt={post.title}
               loading="lazy"
               width="800"
@@ -185,7 +203,7 @@
           </figure>
         {/if}
 
-        {#if post.images?.length}
+        {#if !hasStreamBlocks && post.images?.length}
           <ImageGallery images={post.images} />
         {/if}
 
@@ -204,7 +222,13 @@
           </nav>
         {/if}
 
-        <div class="post-content">{@html rendered}</div>
+        {#if hasStreamBlocks && post.body_blocks}
+          <div class="post-content">
+            <StreamFieldRenderer blocks={post.body_blocks} />
+          </div>
+        {:else}
+          <div class="post-content">{@html rendered}</div>
+        {/if}
 
         <footer class="post-footer">
           <div class="author-bio">

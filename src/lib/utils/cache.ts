@@ -74,7 +74,7 @@ export async function staleWhileRevalidate<T>(
 
   const cached = cacheGet<T>(key);
   const age = cacheAge(key);
-  const isStale = age !== null && age > ttlMs;
+  const isStale = age !== null && (ttlMs <= 0 || age > ttlMs);
 
   if (cached && !isStale) {
     onData(cached);
