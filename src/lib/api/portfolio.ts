@@ -231,7 +231,11 @@ export function normalizeCertifications(
   });
 
   if (fallbackCerts.length > 0) {
-    const seen = new Set(mapped.map((c) => c.slug || slugifyName(c.title)));
+    const seen = new Set<string>();
+    for (const c of mapped) {
+      if (c.slug) seen.add(c.slug);
+      seen.add(slugifyName(c.title));
+    }
     for (const fc of fallbackCerts) {
       const fSlug = fc.slug || slugifyName(fc.title);
       if (!seen.has(fSlug)) {
