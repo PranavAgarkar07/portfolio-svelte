@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { Lightbox } from "lightbox3";
+    import { openLightboxUrl } from "$lib/utils/lightbox";
     import { Badge, Tag, Icon, Skeleton, type IconName } from "$lib/components/ui";
     import { skeletonImage } from "$lib/actions/skeletonImage";
     import { resolveMediaUrl } from "$lib/api/portfolio";
@@ -158,8 +158,6 @@
     bind:this={cardEl}
     onmousemove={handleMouseMove}
     onmouseleave={handleMouseLeave}
-    onkeydown={handleKeyDown}
-    tabindex="0"
 >
     {#snippet ghChip(linked: boolean)}
         {#if linked}
@@ -226,7 +224,7 @@
                                 aria-label="View {img.alt} full size"
                                 onclick={(e) => {
                                     e.preventDefault();
-                                    (Lightbox as any).instance.open(fullSrc, e.currentTarget);
+                                    void openLightboxUrl(fullSrc, e.currentTarget);
                                 }}
                             >
                                 <img
@@ -332,7 +330,7 @@
                             aria-label="View {img.alt} full size"
                             onclick={(e) => {
                                 e.preventDefault();
-                                (Lightbox as any).instance.open(fullSrc, e.currentTarget);
+                                void openLightboxUrl(fullSrc, e.currentTarget);
                             }}
                         >
                             <img

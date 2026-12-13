@@ -243,9 +243,10 @@
         scrollTriggers.push(ScrollTrigger.create({
             trigger: "#about", start: "top 75%", once: true,
             onEnter: () => {
-                // Count-up metrics
+                // Count-up metrics (only animate pure numeric / trailing + or % values)
                 (gsap.utils.toArray(".about-metric-value") as HTMLElement[]).forEach((el: HTMLElement) => {
-                    const raw = el.textContent || "0";
+                    const raw = (el.textContent || "").trim();
+                    if (!/^\d+(?:\.\d+)?[+%]?$/.test(raw)) return;
                     const num = parseFloat(raw.replace(/[^0-9.]/g, ""));
                     if (isNaN(num)) return;
                     const suffix = raw.replace(/[0-9.]/g, "");
@@ -377,7 +378,12 @@
         onOpenCertificate={openCertificateByTitle}
     />
 
-    <About {profile} {about} />
+    <About
+        {profile}
+        {about}
+        projectsCount={projects.length}
+        certsCount={certificates.length}
+    />
 
     <section id="certifications" class="section-container snap-section">
         <SectionHeader title="Certifications" count={certificates.length} animate />

@@ -90,20 +90,10 @@
             } catch {}
         }
 
-        // F-P0-1: lightbox3 is dynamically imported only when lightbox
-        // targets exist on the page (keeps it out of /admin + touch paths).
-        if (document.querySelector("[data-lightbox]")) {
-            try {
-                const [{ Lightbox }] = await Promise.all([
-                    import("lightbox3"),
-                    import("lightbox3/style.css"),
-                ]);
-                Lightbox.init({
-                    springOpen: { stiffness: 500, damping: 40, mass: 0.8 },
-                    springClose: { stiffness: 400, damping: 35, mass: 0.8 },
-                });
-            } catch {}
-        }
+        // F-P0-1: Activate non-blocking external CSS (fonts + icons) after first paint.
+        document.querySelectorAll('link[data-async-css]').forEach((el) => {
+            (el as HTMLLinkElement).media = 'all';
+        });
 
         const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
 
@@ -230,42 +220,15 @@
     const imgSrc = dev
         ? "'self' data: https: http://localhost:8000 http://127.0.0.1:8000"
         : "'self' data: https:";
-    const cspContent = `default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https: data:; img-src ${imgSrc}; connect-src ${connectSrc}; frame-src 'none'; object-src 'none'; base-uri 'self'`;
+    const cspContent = `default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com https://cdn.jsdelivr.net; font-src 'self' https: data:; img-src ${imgSrc}; connect-src ${connectSrc}; frame-src 'none'; object-src 'none'; base-uri 'self'`;
 </script>
 
 <svelte:head>
     <!-- Content Security Policy (static-site meta-tag variant) -->
     <meta http-equiv="content-security-policy" content={cspContent} />
 
-    <!-- Primary Meta -->
-    <title>Pranav Agarkar | Fullstack Developer</title>
-    <meta name="description" content="Portfolio of Pranav Agarkar | Fullstack Developer specializing in Django, React, Svelte, and Go. Building fast, modern web apps." />
-    <meta name="keywords" content="Pranav Agarkar, Fullstack Developer, Django, React, Svelte, Go, SvelteKit, portfolio, web developer, India" />
-    <meta name="author" content="Pranav Agarkar" />
-    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#030405" />
-    <link rel="canonical" href="https://agarkar.tech/" />
     <link rel="sitemap" type="application/xml" href="https://agarkar.tech/sitemap.xml" />
-
-    <!-- Open Graph (Facebook, LinkedIn, WhatsApp previews) -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://agarkar.tech/" />
-    <meta property="og:title" content="Pranav Agarkar | Fullstack Developer" />
-    <meta property="og:description" content="Fullstack Developer specializing in Django, React, Svelte, and Go. Explore my projects, skills, and contact info." />
-    <meta property="og:image" content="https://agarkar.tech/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="Pranav Agarkar | Fullstack Developer Portfolio" />
-    <meta property="og:site_name" content="Pranav Agarkar Portfolio" />
-    <meta property="og:locale" content="en_US" />
-
-    <!-- Twitter / X Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://agarkar.tech/" />
-    <meta name="twitter:title" content="Pranav Agarkar | Fullstack Developer" />
-    <meta name="twitter:description" content="Fullstack Developer specializing in Django, React, Svelte, and Go. Explore my projects, skills, and contact info." />
-    <meta name="twitter:image" content="https://agarkar.tech/og-image.png" />
 
     <!-- JSON-LD Structured Data (Person Schema) -->
     {@html `<script type="application/ld+json">${JSON.stringify({
@@ -286,28 +249,40 @@
     <!-- Preconnects -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin="anonymous" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
 
-    <!-- Fonts (Google Fonts, single provider) -->
+    <!-- Fonts (deferred via data-async-css -> flipped to media=all in onMount) -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
         rel="stylesheet"
+        media="print"
+        data-async-css
+    />
+    <link
+        href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap"
+        rel="stylesheet"
+        media="print"
+        data-async-css
     />
 
     <!-- Critical CSS (blocking, above-the-fold) -->
     <link rel="stylesheet" href="{base}/styles.critical.css?v={__CSS_BUILD__}" />
 
-    <!-- Full CSS (deferred via media=print onload) — ?v busts the browser
-         cache on every build so an edited static sheet is never served stale -->
-    <link rel="stylesheet" href="{base}/styles.css?v={__CSS_BUILD__}" media="print" onload={(e) => (e.target as HTMLLinkElement).media = "all"} />
-    <noscript><link rel="stylesheet" href="{base}/styles.css?v={__CSS_BUILD__}" /></noscript>
+    <!-- Full CSS — ?v busts browser cache across builds -->
+    <link rel="stylesheet" href="{base}/styles.css?v={__CSS_BUILD__}" />
 
-    <!-- Light mode CSS (deferred) -->
-    <link rel="stylesheet" href="{base}/light-mode.css?v={__CSS_BUILD__}" media="print" onload={(e) => (e.target as HTMLLinkElement).media = "all"} />
-    <noscript><link rel="stylesheet" href="{base}/light-mode.css?v={__CSS_BUILD__}" /></noscript>
+    <!-- Light mode CSS -->
+    <link rel="stylesheet" href="{base}/light-mode.css?v={__CSS_BUILD__}" />
 
-    <!-- Icon CDNs -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
+    <!-- Icon CDNs (below-the-fold icons, loaded non-blockingly) -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
+        media="print"
+        data-async-css
+    />
 
     <!-- Prevent FOIT on icon fonts -->
     <style>

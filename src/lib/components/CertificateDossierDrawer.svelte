@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Lightbox } from 'lightbox3';
+  import { openLightboxUrl } from '$lib/utils/lightbox';
   import { resolveMediaUrl } from '$lib/api/portfolio';
   import StreamFieldRenderer from '$lib/components/cms/StreamFieldRenderer.svelte';
   import type { Certificate } from '$lib/types';
@@ -129,11 +129,7 @@
             class="dossier-preview-link"
             onclick={(e) => {
               e.preventDefault();
-              try {
-                (Lightbox as any).instance.open(imageUrl, e.currentTarget);
-              } catch {
-                window.open(isPdf ? fileUrl : imageUrl, '_blank');
-              }
+              void openLightboxUrl(imageUrl, e.currentTarget);
             }}
           >
             <img

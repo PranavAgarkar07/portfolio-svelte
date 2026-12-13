@@ -28,12 +28,13 @@
         // Without JS the content below stays default-visible.
         document.documentElement.classList.add("js");
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
         requestAnimationFrame(() => { heroReady = true; });
 
-        // Ambient cursor glow
+        // Ambient cursor glow (desktop hover only)
         let glowCleanup: (() => void) | null = null;
         const heroSection = document.querySelector('.hero-section');
-        if (heroSection && !prefersReducedMotion) {
+        if (heroSection && !prefersReducedMotion && !isCoarsePointer) {
             const glow = document.createElement('div');
             glow.className = 'hero-ambient-glow';
             glow.style.background = `radial-gradient(600px circle at 50% 50%, rgba(255,68,0,0.08), transparent 60%)`;
@@ -106,7 +107,7 @@
                     text={profile.tagline}
                     animateBy="words"
                     direction="top"
-                    delay={120}
+                    delay={20}
                     class="hero-tagline"
                 />
             </div>
@@ -153,7 +154,7 @@
 
         <div class="hero-right-col">
             <div class="hero-avatar-card">
-                <img src={profile.avatar} alt={profile.name} width="280" height="280" sizes="(max-width: 600px) 280px, 280px" loading="eager" fetchpriority="high" decoding="async" />
+                <img src={profile.avatar} alt={profile.name} width="280" height="280" sizes="(max-width: 600px) 280px, 280px" loading="lazy" decoding="async" />
                 <div class="hero-stats-mini" aria-label="Quick stats">
                     {#each about.stats.slice(0, 3) as stat}
                         <div class="hero-stat-row">
@@ -301,38 +302,24 @@
         letter-spacing: -0.04em;
         text-transform: uppercase;
         color: var(--text-primary);
-        /* F-P0-2: default-visible; hidden pre-ready state only under html.js */
         opacity: 1;
         transform: none;
-        transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-        transition-delay: 0.2s;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     :global(html.js) .hero-name:not(.hero-ready) .hero-name-text {
-        opacity: 0;
-        transform: translateY(40px);
+        transform: translateY(16px);
     }
     
     .hero-name.hero-ready .hero-name-text {
-        opacity: 1;
         transform: translateY(0);
     }
 
     .hero-name.hero-ready .hero-name-line--last .hero-name-text {
-        transition-delay: 0.4s;
+        transition-delay: 0.06s;
     }
     
     .hero-tagline-wrap {
         margin-bottom: 2.5rem;
-        /* F-P0-2: default-visible; hidden pre-ready state only under html.js */
-        opacity: 1;
-        transition: opacity 0.6s ease;
-        transition-delay: 0.8s;
-    }
-    :global(html.js) .hero-tagline-wrap:not(.hero-ready) {
-        opacity: 0;
-    }
-    
-    .hero-tagline-wrap.hero-ready {
         opacity: 1;
     }
     
@@ -347,19 +334,15 @@
     .cta-group {
         display: flex;
         gap: 1rem;
-        /* F-P0-2: default-visible; hidden pre-ready state only under html.js */
         opacity: 1;
         transform: none;
-        transition: opacity 0.6s ease, transform 0.6s ease;
-        transition-delay: 1s;
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
     :global(html.js) .cta-group:not(.hero-ready) {
-        opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(10px);
     }
     
     .cta-group.hero-ready {
-        opacity: 1;
         transform: translateY(0);
     }
     
@@ -370,15 +353,12 @@
         margin-top: 3rem;
         width: 100%;
         max-width: 600px;
-        /* F-P0-2: default-visible; hidden pre-ready state only under html.js */
         opacity: 1;
         transform: none;
-        transition: opacity 0.6s ease, transform 0.6s ease;
-        transition-delay: 2.5s;
+        transition: opacity 0.4s ease, transform 0.4s ease;
     }
     :global(html.js) .tech-marquee:not(.hero-ready) {
-        opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(8px);
     }
     .tech-marquee.hero-ready {
         opacity: 1;
@@ -407,7 +387,7 @@
         display: flex;
         gap: 0.5rem;
         animation: marqueeScroll 20s linear infinite;
-        animation-delay: 2.5s;
+        animation-delay: 0.3s;
         animation-fill-mode: backwards;
         width: max-content;
     }

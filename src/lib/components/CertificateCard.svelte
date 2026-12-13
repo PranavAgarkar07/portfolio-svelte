@@ -3,7 +3,7 @@
     import { resolveMediaUrl } from "$lib/api/portfolio";
     import { skeletonImage } from "$lib/actions/skeletonImage";
     import type { Certificate } from "$lib/types";
-    import { Lightbox } from "lightbox3";
+    import { openLightboxUrl } from "$lib/utils/lightbox";
 
     let {
         certificate,
@@ -84,11 +84,7 @@
             window.open(resolvedFileUrl, "_blank");
             return;
         }
-        try {
-            (Lightbox as any).instance.open(resolvedImageUrl, imageLink!);
-        } catch {
-            window.open(resolvedImageUrl, "_blank");
-        }
+        void openLightboxUrl(resolvedImageUrl, imageLink);
     }
 
     function formatDate(d: string): string {
@@ -156,6 +152,8 @@
                     class="cert-thumb"
                     loading="lazy"
                     decoding="async"
+                    width="400"
+                    height="280"
                     onerror={() => {
                         thumbFailed = true;
                     }}

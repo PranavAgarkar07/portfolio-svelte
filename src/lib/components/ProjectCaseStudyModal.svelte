@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Lightbox } from 'lightbox3';
+  import { openLightboxUrl } from '$lib/utils/lightbox';
   import { Badge, Icon, Tag, type IconName } from '$lib/components/ui';
   import { skeletonImage } from '$lib/actions/skeletonImage';
   import StreamFieldRenderer from '$lib/components/cms/StreamFieldRenderer.svelte';
@@ -126,11 +126,7 @@
             data-caption={current.caption || current.alt}
             onclick={(e) => {
               e.preventDefault();
-              try {
-                (Lightbox as any).instance.open(current.fullSrc || current.src, e.currentTarget);
-              } catch {
-                window.open(current.fullSrc || current.src, '_blank');
-              }
+              void openLightboxUrl(current.fullSrc || current.src, e.currentTarget);
             }}
           >
             <img use:skeletonImage src={current.src} alt={current.alt} class="case-hero-img" />

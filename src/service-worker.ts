@@ -33,6 +33,8 @@ sw.addEventListener("activate", (event) => {
 });
 
 sw.addEventListener("fetch", (event) => {
+	const reqUrl = new URL(event.request.url);
+	if (reqUrl.hostname === "localhost" || reqUrl.hostname === "127.0.0.1") return;
 	if (IGNORED_PATTERNS.some((p) => p.test(event.request.url))) return;
 
 	if (event.request.method !== "GET") return;

@@ -19,7 +19,7 @@
 <a href="{base}/blog/{post.slug}" class="blog-card" class:featured>
   {#if coverSrc}
     <div class="card-image">
-      <img use:skeletonImage src={coverSrc} alt={post.title} loading="lazy" decoding="async" />
+      <img use:skeletonImage src={coverSrc} alt={post.title} width="640" height="360" loading="lazy" decoding="async" />
       <span class="card-chip card-chip-idx" aria-hidden="true">
         {String(index + 1).padStart(2, "0")}
       </span>

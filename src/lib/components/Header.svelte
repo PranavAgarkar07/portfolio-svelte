@@ -180,11 +180,13 @@
         <a href="{base}/" class="logo">Pranav<span class="text-accent">.</span></a>
 
         <ul class="nav-links" class:active={mobileMenuOpen}>
-            <button class="nav-close-btn" onclick={closeMenu} aria-label="Close menu">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
-            </button>
+            <li class="nav-close-li">
+                <button class="nav-close-btn" onclick={closeMenu} aria-label="Close menu">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </li>
 
             {#each navigationItems as item (item.id)}
                 <li>
@@ -389,6 +391,7 @@
         transform: translateX(0);
     }
 
+    .nav-close-li,
     .nav-close-btn {
         display: none;
     }
@@ -621,6 +624,10 @@
         .nav-links a.active-section::after {
             opacity: 1;
             transform: translateX(0);
+        }
+
+        .nav-close-li {
+            display: contents;
         }
 
         .nav-close-btn {
