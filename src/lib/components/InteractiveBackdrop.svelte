@@ -44,7 +44,11 @@
   `;
 
   const SIM_FRAG_SRC = `
-    precision highp float;
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+    #else
+      precision mediump float;
+    #endif
 
     varying vec2 v_uv;
     uniform sampler2D u_state;
@@ -80,21 +84,21 @@
 
       // Soft boundary sponge so waves dissipate smoothly at viewport edges
       vec2 edge = smoothstep(vec2(0.0), vec2(0.05), v_uv) * smoothstep(vec2(1.0), vec2(0.95), v_uv);
-      next *= mix(0.91, 0.985, edge.x * edge.y);
+      next *= mix(0.91, 0.986, edge.x * edge.y);
 
-      // Aspect-corrected pointer wake along continuous stroke segment
+      // Aspect-corrected pointer/touch wake along continuous stroke segment
       vec2 p = v_uv * u_aspect;
       vec2 m1 = u_mouse * u_aspect;
       vec2 m0 = u_prevMouse * u_aspect;
 
       float dMove = segDist(p, m0, m1);
-      float wake = exp(-dMove * dMove * 420.0) * clamp(u_speed, 0.0, 1.0);
-      next -= wake * 0.14;
+      float wake = exp(-dMove * dMove * 220.0) * clamp(u_speed, 0.0, 1.0);
+      next -= wake * 0.16;
 
       if (u_drop > 0.001) {
         float dClick = length(p - m1);
-        float impulse = exp(-dClick * dClick * 190.0) * u_drop;
-        next -= impulse * 0.36;
+        float impulse = exp(-dClick * dClick * 110.0) * u_drop;
+        next -= impulse * 0.42;
       }
 
       next = clamp(next, -0.95, 0.95);
@@ -103,7 +107,11 @@
   `;
 
   const DISPLAY_FRAG_SRC = `
-    precision highp float;
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+    #else
+      precision mediump float;
+    #endif
 
     varying vec2 v_uv;
     uniform sampler2D u_wave;
@@ -277,12 +285,38 @@
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMobileTouch = window.matchMedia('(pointer: coarse)').matches;
-    const staticMode = reduceMotion || isMobileTouch;
 
     let disposed = false;
     let teardown: (() => void) | null = null;
     let idleTimer: ReturnType<typeof setTimeout> | null = null;
     let idleId: number | null = null;
+
+    const setupFallback2D = () => {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const drawFallback = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = (canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr)));
+        const h = (canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr)));
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.35, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        if (isLight) {
+          grad.addColorStop(0, '#fcfbf9');
+          grad.addColorStop(1, '#efece6');
+        } else {
+          grad.addColorStop(0, '#0a0f17');
+          grad.addColorStop(1, '#030405');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+      };
+      drawFallback();
+      triggerLightRedraw = drawFallback;
+      window.addEventListener('resize', drawFallback, { passive: true });
+      teardown = () => {
+        triggerLightRedraw = null;
+        window.removeEventListener('resize', drawFallback);
+      };
+    };
 
     const bootWebGL = () => {
       if (disposed) return;
@@ -295,36 +329,16 @@
       });
 
       if (!gl) {
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        const drawFallback = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-          const w = (canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr)));
-          const h = (canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr)));
-          const grad = ctx.createRadialGradient(w * 0.5, h * 0.35, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
-          if (isLight) {
-            grad.addColorStop(0, '#fcfbf9');
-            grad.addColorStop(1, '#efece6');
-          } else {
-            grad.addColorStop(0, '#0a0f17');
-            grad.addColorStop(1, '#030405');
-          }
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, w, h);
-        };
-        drawFallback();
-        triggerLightRedraw = drawFallback;
-        window.addEventListener('resize', drawFallback, { passive: true });
-        teardown = () => {
-          triggerLightRedraw = null;
-          window.removeEventListener('resize', drawFallback);
-        };
+        setupFallback2D();
         return;
       }
 
     const simProg = linkProgram(gl, VERT_SRC, SIM_FRAG_SRC);
     const dispProg = linkProgram(gl, VERT_SRC, DISPLAY_FRAG_SRC);
-    if (!simProg || !dispProg) return;
+    if (!simProg || !dispProg) {
+      setupFallback2D();
+      return;
+    }
 
     const quadBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
@@ -334,8 +348,8 @@
       gl.STATIC_DRAW,
     );
 
-    const simW = 240;
-    let simH = Math.max(120, Math.round(simW * (window.innerHeight / Math.max(window.innerWidth, 1))));
+    const simW = isMobileTouch ? 160 : 240;
+    let simH = Math.max(96, Math.round(simW * (window.innerHeight / Math.max(window.innerWidth, 1))));
 
     const createWaveTarget = (w: number, h: number) => {
       const tex = gl.createTexture();
@@ -369,7 +383,10 @@
 
     let targetA = createWaveTarget(simW, simH);
     let targetB = createWaveTarget(simW, simH);
-    if (!targetA || !targetB) return;
+    if (!targetA || !targetB) {
+      setupFallback2D();
+      return;
+    }
 
     const simLoc = {
       aPos: gl.getAttribLocation(simProg, 'a_pos'),
@@ -394,7 +411,7 @@
       uLight: gl.getUniformLocation(dispProg, 'u_light'),
     };
 
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let dpr = Math.min(window.devicePixelRatio || 1, isMobileTouch ? 1.0 : 1.5);
     let width = 1;
     let height = 1;
 
@@ -408,11 +425,15 @@
     let targetScroll = 0;
     let smoothScroll = 0;
     let smoothLight = lightFloat;
+    let mobileActiveUntil = 0;
+    let lastDrawMs = 0;
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      width = Math.max(1, Math.floor(window.innerWidth * dpr));
-      height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      dpr = Math.min(window.devicePixelRatio || 1, isMobileTouch ? 1.0 : 1.5);
+      const vw = canvas.clientWidth || window.innerWidth;
+      const vh = canvas.clientHeight || window.innerHeight;
+      width = Math.max(1, Math.floor(vw * dpr));
+      height = Math.max(1, Math.floor(vh * dpr));
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width;
         canvas.height = height;
@@ -490,7 +511,13 @@
     let rafId = 0;
     const loop = (now: number) => {
       rafId = 0;
-      if (!document.hidden && !reduceMotion) {
+      if (document.hidden || reduceMotion) return;
+
+      const inMobileBurst = isMobileTouch && now < mobileActiveUntil;
+      const targetInterval = isMobileTouch ? (inMobileBurst ? 16 : 66) : 0;
+
+      if (!targetInterval || now - lastDrawMs >= targetInterval) {
+        lastDrawMs = now;
         const dt = Math.min(now - lastSimMs, STEP_MS * 3);
         let steps = Math.floor(dt / STEP_MS);
         if (steps > 0) {
@@ -498,18 +525,25 @@
           while (steps-- > 0) stepSimulation();
         }
         renderDisplay(now);
-        rafId = requestAnimationFrame(loop);
       }
+
+      rafId = requestAnimationFrame(loop);
     };
 
     const drawOnce = () => renderDisplay(performance.now());
+    const wakeBurst = (durationMs = 2400) => {
+      mobileActiveUntil = Math.max(mobileActiveUntil, performance.now() + durationMs);
+    };
     triggerLightRedraw = () => {
-      if (staticMode) drawOnce();
+      wakeBurst(800);
+      if (reduceMotion) drawOnce();
     };
 
     const updateMouseNorm = (clientX: number, clientY: number) => {
-      const nx = clientX / Math.max(window.innerWidth, 1);
-      const ny = 1.0 - clientY / Math.max(window.innerHeight, 1);
+      const vw = canvas.clientWidth || window.innerWidth || 1;
+      const vh = canvas.clientHeight || window.innerHeight || 1;
+      const nx = clientX / vw;
+      const ny = 1.0 - clientY / vh;
       if (targetHover === 0) {
         prevNormX = nx;
         prevNormY = ny;
@@ -521,7 +555,8 @@
     const onPointerMove = (e: PointerEvent) => {
       updateMouseNorm(e.clientX, e.clientY);
       targetHover = 1;
-      if (staticMode) drawOnce();
+      wakeBurst();
+      if (reduceMotion) drawOnce();
     };
 
     const onPointerLeave = () => {
@@ -535,25 +570,44 @@
       prevNormY = mouseNormY;
       targetHover = 1;
       clickDrop = 1.0;
-      if (staticMode) {
-        stepSimulation();
-        drawOnce();
-      }
+      wakeBurst(2800);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (reduceMotion || !e.touches.length) return;
+      const t = e.touches[0];
+      updateMouseNorm(t.clientX, t.clientY);
+      prevNormX = mouseNormX;
+      prevNormY = mouseNormY;
+      targetHover = 1;
+      clickDrop = 0.85;
+      wakeBurst(2600);
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (reduceMotion || !e.touches.length) return;
+      const t = e.touches[0];
+      updateMouseNorm(t.clientX, t.clientY);
+      targetHover = 1;
+      wakeBurst(2200);
     };
 
     const onScroll = () => {
       targetScroll = window.scrollY / Math.max(window.innerHeight, 1);
-      if (staticMode) drawOnce();
+      wakeBurst(1400);
+      if (reduceMotion) drawOnce();
     };
 
     const onResize = () => {
       resize();
-      if (staticMode) drawOnce();
+      wakeBurst(600);
+      if (reduceMotion) drawOnce();
     };
 
     const onVisibility = () => {
-      if (!document.hidden && !staticMode && !rafId) {
+      if (!document.hidden && !reduceMotion && !rafId) {
         lastSimMs = performance.now();
+        wakeBurst(1200);
         rafId = requestAnimationFrame(loop);
       }
     };
@@ -561,13 +615,16 @@
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('mouseleave', onPointerLeave, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
-    if (staticMode) {
+    if (reduceMotion) {
       drawOnce();
     } else {
+      wakeBurst(1400);
       rafId = requestAnimationFrame(loop);
     }
 
@@ -577,6 +634,8 @@
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('mouseleave', onPointerLeave);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
@@ -616,6 +675,7 @@
     inset: 0;
     width: 100%;
     height: 100vh;
+    height: 100lvh;
     z-index: -2;
     pointer-events: none;
     display: block;
