@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolveMediaUrl } from '$lib/api/portfolio';
   import { renderMarkdown, sanitizeRichHtml } from '$lib/utils/markdown';
+  import { skeletonImage } from '$lib/actions/skeletonImage';
   import { Icon } from '$lib/components/ui';
   import type { ImageRenditionSummary, StreamFieldBlock } from '$lib/types';
 
@@ -154,6 +155,7 @@
         {#if imgUrl}
           <figure class="sf-figure">
             <img
+              use:skeletonImage
               src={imgUrl}
               alt={iv.alt || iv.title || ''}
               width={iv.webp?.width || iv.width || undefined}

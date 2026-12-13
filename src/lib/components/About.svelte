@@ -2,6 +2,7 @@
     import { onMount } from "svelte";
     import { fade } from "svelte/transition";
     import { base } from "$app/paths";
+    import { skeletonImage } from "$lib/actions/skeletonImage";
     import type { Badge } from "$lib/types";
 
     interface Props {
@@ -105,6 +106,7 @@
             <div class="about-frame">
                 <div class="about-frame-border"></div>
                 <img
+                    use:skeletonImage
                     src={profile.avatar}
                     alt="{profile.name}"
                     class="about-img"
@@ -149,6 +151,7 @@
                                     >
                                         <span class="badge-cell-frame">
                                             <img
+                                                use:skeletonImage
                                                 src={badgeImgUrl(badge.image_url)}
                                                 alt={badge.name}
                                                 loading="lazy"

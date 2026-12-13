@@ -53,6 +53,7 @@
 
     // Fallback GitHub engagement synced client-side if cached backend telemetry is unavailable.
     let repoStats = $state<Record<string, RepoStats | null>>({});
+    let telemetryLoading = $state(true);
 
     function telemetryFor(project: PortfolioProject): ProjectTelemetry | null {
         const slug = project.slug || slugifyName(project.name);
@@ -135,7 +136,10 @@
             telemetryBySlug = bySlug;
             telemetryByRepo = byRepo;
         }).then((ok) => {
-            if (ok) return;
+            if (ok) {
+                telemetryLoading = false;
+                return;
+            }
             // Backend unreachable (e.g. offline local dev) — keep existing GitHub REST fallback.
             const repos = [
                 ...new Set(
@@ -147,7 +151,11 @@
                 ),
             ];
             if (repos.length > 0) {
-                void fetchRepoStats(repos).then((stats) => (repoStats = stats));
+                void fetchRepoStats(repos)
+                    .then((stats) => { repoStats = stats; })
+                    .finally(() => { telemetryLoading = false; });
+            } else {
+                telemetryLoading = false;
             }
         });
 
@@ -353,6 +361,7 @@
                     index={i}
                     eager={i === 0}
                     telemetry={telemetryFor(project)}
+                    {telemetryLoading}
                     stats={statsFor(project)}
                     onOpenDetails={openCaseStudy}
                 />

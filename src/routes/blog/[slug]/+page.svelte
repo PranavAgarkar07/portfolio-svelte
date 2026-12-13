@@ -9,14 +9,19 @@
   import ImageGallery from '$lib/components/blog/ImageGallery.svelte';
   import StreamFieldRenderer from '$lib/components/cms/StreamFieldRenderer.svelte';
   import Seo from '$lib/components/Seo.svelte';
+  import { Skeleton } from '$lib/components/ui';
+  import { skeletonImage } from '$lib/actions/skeletonImage';
   import { blogData } from '$data/blog';
   import { SITE } from '$lib/config';
 
   let allPosts = $state<BlogPost[]>(blogData);
+  let loadingPost = $state(true);
 
   onMount(() => {
     void fetchBlogPostsFromApi(blogData, (next) => {
       if (next.length > 0) allPosts = next;
+    }).finally(() => {
+      loadingPost = false;
     });
   });
 
@@ -193,6 +198,7 @@
         {#if coverSrc}
           <figure class="hero-image">
             <img
+              use:skeletonImage
               src={coverSrc}
               alt={post.title}
               loading="lazy"
@@ -290,6 +296,15 @@
         {/if}
       </nav>
     {/if}
+  {:else if loadingPost}
+    <div class="post-skeleton" aria-busy="true" aria-label="Loading article">
+      <Skeleton width="110px" height="0.85rem" />
+      <Skeleton width="85%" height="2.2rem" style="margin-top: 1rem" />
+      <Skeleton width="45%" height="0.9rem" style="margin-top: 0.75rem" />
+      <Skeleton variant="card" width="100%" height="260px" style="margin: 1.75rem 0" />
+      <Skeleton variant="text" count={5} />
+      <Skeleton variant="text" count={4} style="margin-top: 1.25rem" />
+    </div>
   {:else}
     <div class="post-error" role="alert">Post not found.</div>
   {/if}

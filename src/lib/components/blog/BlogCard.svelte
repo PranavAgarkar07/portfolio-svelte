@@ -1,6 +1,7 @@
 <script lang="ts">
   import { base } from '$app/paths';
   import { resolveMediaUrl } from '$lib/api/portfolio';
+  import { skeletonImage } from '$lib/actions/skeletonImage';
   import type { BlogPost } from '$lib/types';
   import { formatDate } from '$lib/utils/format';
   import { readingTimeFromPost } from '$lib/utils/markdown';
@@ -18,7 +19,7 @@
 <a href="{base}/blog/{post.slug}" class="blog-card" class:featured>
   {#if coverSrc}
     <div class="card-image">
-      <img src={coverSrc} alt={post.title} loading="lazy" decoding="async" />
+      <img use:skeletonImage src={coverSrc} alt={post.title} loading="lazy" decoding="async" />
       <span class="card-chip card-chip-idx" aria-hidden="true">
         {String(index + 1).padStart(2, "0")}
       </span>

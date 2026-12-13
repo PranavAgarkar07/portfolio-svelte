@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { resolveMediaUrl } from "$lib/api/portfolio";
+    import { skeletonImage } from "$lib/actions/skeletonImage";
     import type { Certificate } from "$lib/types";
     import { Lightbox } from "lightbox3";
 
@@ -149,6 +150,7 @@
         >
             {#if showThumb}
                 <img
+                    use:skeletonImage
                     src={resolvedImageUrl}
                     alt="{certificate.title} certificate"
                     class="cert-thumb"

@@ -1,7 +1,8 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { Lightbox } from "lightbox3";
-    import { Badge, Tag, Icon, type IconName } from "$lib/components/ui";
+    import { Badge, Tag, Icon, Skeleton, type IconName } from "$lib/components/ui";
+    import { skeletonImage } from "$lib/actions/skeletonImage";
     import { resolveMediaUrl } from "$lib/api/portfolio";
     import { repoFullNameFromUrl, type RepoStats } from "$lib/utils/gh-stats";
     import type { PortfolioProject, ProjectTelemetry } from "$lib/types";
@@ -14,6 +15,7 @@
         stats?: RepoStats | null;
         /** Cached backend telemetry (stars, forks, latest commit, demo latency). */
         telemetry?: ProjectTelemetry | null;
+        telemetryLoading?: boolean;
         onOpenDetails?: (project: PortfolioProject) => void;
     }
 
@@ -23,6 +25,7 @@
         eager = false,
         stats = null,
         telemetry = null,
+        telemetryLoading = false,
         onOpenDetails,
     }: Props = $props();
     let currentSlide = $state(0);
@@ -227,6 +230,7 @@
                                 }}
                             >
                                 <img
+                                    use:skeletonImage
                                     src={imgSrc}
                                     alt={img.alt}
                                     class="carousel-img"
@@ -299,7 +303,11 @@
                             <span>Case Study</span>
                         </button>
                     {/if}
-                    {#if repoUrl}
+                    {#if telemetryLoading && repoUrl && effectiveStars === null && effectiveForks === null}
+                        <span class="gh-stats-skeleton" aria-hidden="true">
+                            <Skeleton width="64px" height="22px" />
+                        </span>
+                    {:else if repoUrl}
                         {@render ghChip(true)}
                     {:else if project.githubStars != null}
                         {@render ghChip(false)}
@@ -328,6 +336,7 @@
                             }}
                         >
                             <img
+                                use:skeletonImage
                                 src={imgSrc}
                                 alt={img.alt}
                                 class="carousel-img"
@@ -405,7 +414,11 @@
                         <span>Case Study</span>
                     </button>
                 {/if}
-                {#if repoUrl}
+                {#if telemetryLoading && repoUrl && effectiveStars === null && effectiveForks === null}
+                    <span class="gh-stats-skeleton" aria-hidden="true">
+                        <Skeleton width="64px" height="22px" />
+                    </span>
+                {:else if repoUrl}
                     {@render ghChip(true)}
                 {:else if project.githubStars != null}
                     {@render ghChip(false)}

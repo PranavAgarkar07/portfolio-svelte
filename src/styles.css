@@ -2602,3 +2602,40 @@ section {
     top: 0.5rem;
 }
 
+/* ── Global Image Loading Skeleton Shimmer ── */
+.is-img-loading {
+    position: relative;
+    background: linear-gradient(90deg, #14171c 25%, #20252d 50%, #14171c 75%) !important;
+    background-size: 200% 100% !important;
+    animation: img-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+body.light-mode .is-img-loading {
+    background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%) !important;
+    background-size: 200% 100% !important;
+}
+
+img.is-img-pending {
+    opacity: 0;
+}
+
+img.is-img-loaded {
+    opacity: 1;
+    transition: opacity 0.25s ease;
+}
+
+@keyframes img-skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-img-loading {
+        animation: none;
+    }
+    img.is-img-loaded {
+        transition: none;
+    }
+}
+
+

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { MarqueeItem } from '$lib/types';
+  import { skeletonImage } from '$lib/actions/skeletonImage';
   import StarRating from './StarRating.svelte';
 
   let { items = [] }: { items: MarqueeItem[] } = $props();
@@ -35,6 +36,7 @@
             <div class="marquee-avatar-wrap">
               {#if item.avatar_url}
                 <img
+                  use:skeletonImage
                   src={item.avatar_url}
                   alt=""
                   class="marquee-avatar"

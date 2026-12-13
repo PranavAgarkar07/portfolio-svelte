@@ -1,5 +1,6 @@
 <script lang="ts">
     import { resolveMediaUrl } from "$lib/api/portfolio";
+    import { skeletonImage } from "$lib/actions/skeletonImage";
     import type { Certificate } from "$lib/types";
     import CertificateCard from "$lib/components/CertificateCard.svelte";
     import CertificateDossierDrawer from "$lib/components/CertificateDossierDrawer.svelte";
@@ -244,7 +245,7 @@
                                         {@const previewUrl = resolveMediaUrl(preview.image_url)}
                                         <div class="fan-layer layer-{stackPreviews.length - 1 - layerIdx}">
                                             {#if previewUrl}
-                                                <img src={previewUrl} alt="" loading="lazy" />
+                                                <img use:skeletonImage src={previewUrl} alt="" loading="lazy" />
                                             {/if}
                                         </div>
                                     {/each}

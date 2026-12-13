@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { BlogImage } from '$lib/types';
+  import { skeletonImage } from '$lib/actions/skeletonImage';
 
   let {
     images,
@@ -27,7 +28,7 @@
 <div class="gallery">
   {#each images as img, i}
     <button class="gallery-item" onclick={() => open(i)} aria-label={img.alt || `Image ${i + 1}`}>
-      <img src={img.url} alt={img.alt || ''} loading="lazy" />
+      <img use:skeletonImage src={img.url} alt={img.alt || ''} loading="lazy" />
       {#if img.caption}
         <span class="gallery-caption">{img.caption}</span>
       {/if}

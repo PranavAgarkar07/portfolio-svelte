@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Lightbox } from 'lightbox3';
   import { Badge, Icon, Tag, type IconName } from '$lib/components/ui';
+  import { skeletonImage } from '$lib/actions/skeletonImage';
   import StreamFieldRenderer from '$lib/components/cms/StreamFieldRenderer.svelte';
   import type { PortfolioProject, ProjectTelemetry } from '$lib/types';
 
@@ -132,7 +133,7 @@
               }
             }}
           >
-            <img src={current.src} alt={current.alt} class="case-hero-img" />
+            <img use:skeletonImage src={current.src} alt={current.alt} class="case-hero-img" />
             <span class="case-zoom-hint">Click to zoom</span>
           </a>
           {#if current.caption || current.alt}
@@ -149,7 +150,7 @@
                   onclick={() => (activeSlide = idx)}
                   aria-label={`Screenshot ${idx + 1}: ${img.alt}`}
                 >
-                  <img src={img.thumbSrc || img.src} alt="" loading="lazy" />
+                  <img use:skeletonImage src={img.thumbSrc || img.src} alt="" loading="lazy" />
                 </button>
               {/each}
             </div>
