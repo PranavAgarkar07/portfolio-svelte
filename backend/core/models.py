@@ -1,8 +1,9 @@
-"""Core Wagtail settings and anonymized resume tracking models."""
+"""Core Wagtail settings, resume tracking, and daily IP visitor analytics models."""
 
 from django.db import models
 from wagtail.admin.panels import FieldPanel
 from wagtail.contrib.settings.models import BaseGenericSetting, register_setting
+from wagtail.snippets.models import register_snippet
 
 
 @register_setting
@@ -43,3 +44,51 @@ class ResumeClickStat(models.Model):
 
     def __str__(self) -> str:
         return f"{self.date} [{self.source}] = {self.count}"
+
+
+@register_snippet
+class VisitorIP(models.Model):
+    """Unique visitor IP record linked to per-day visit counts."""
+
+    ip_address = models.GenericIPAddressField(unique=True)
+    first_seen = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField(auto_now=True)
+    total_visits = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ["-last_seen", "-total_visits"]
+        verbose_name = "Visitor IP"
+        verbose_name_plural = "Visitor IPs"
+
+    def __str__(self) -> str:
+        return f"{self.ip_address} ({self.total_visits} visits)"
+
+
+@register_snippet
+class DailyVisit(models.Model):
+    """Daily visit counter linked to a VisitorIP (row count = unique, sum = total)."""
+
+    date = models.DateField(db_index=True)
+    visitor = models.ForeignKey(
+        VisitorIP,
+        on_delete=models.CASCADE,
+        related_name="daily_visits",
+    )
+    visit_count = models.PositiveIntegerField(default=1)
+    last_path = models.CharField(max_length=255, blank=True, default="/")
+    first_visit_at = models.DateTimeField(auto_now_add=True)
+    last_visit_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-date", "-visit_count", "-last_visit_at"]
+        verbose_name = "Daily Visit"
+        verbose_name_plural = "Daily Visits"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["date", "visitor"],
+                name="uniq_daily_visit_date_visitor",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.date} | {self.visitor.ip_address} ({self.visit_count})"
