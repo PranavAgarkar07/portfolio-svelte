@@ -48,9 +48,17 @@ class ResumeClickStat(models.Model):
 
 @register_snippet
 class VisitorIP(models.Model):
-    """Unique visitor IP record linked to per-day visit counts."""
+    """Unique visitor IP record linked to per-day visit counts and nearest IP location."""
 
     ip_address = models.GenericIPAddressField(unique=True)
+    country = models.CharField(max_length=100, blank=True, default="")
+    country_code = models.CharField(max_length=8, blank=True, default="")
+    region = models.CharField(max_length=100, blank=True, default="")
+    city = models.CharField(max_length=100, blank=True, default="")
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    isp = models.CharField(max_length=160, blank=True, default="")
+    geo_looked_up = models.BooleanField(default=False)
     first_seen = models.DateTimeField(auto_now_add=True)
     last_seen = models.DateTimeField(auto_now=True)
     total_visits = models.PositiveIntegerField(default=1)
@@ -60,8 +68,13 @@ class VisitorIP(models.Model):
         verbose_name = "Visitor IP"
         verbose_name_plural = "Visitor IPs"
 
+    @property
+    def location_label(self) -> str:
+        return ", ".join(part for part in (self.city, self.region, self.country) if part)
+
     def __str__(self) -> str:
-        return f"{self.ip_address} ({self.total_visits} visits)"
+        loc = f" · {self.location_label}" if self.location_label else ""
+        return f"{self.ip_address}{loc} ({self.total_visits} visits)"
 
 
 @register_snippet

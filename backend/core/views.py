@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from config.middleware import get_client_ip
+from core.geoip import dispatch_ip_geo_lookup
 from core.models import DailyVisit, ResumeClickStat, ResumeSettings, VisitorIP
 
 SAFE_SOURCE_RE = re.compile(r"[^a-z0-9._-]+")
@@ -131,12 +132,14 @@ class VisitorAnalyticsTrackView(APIView):
         today = timezone.localdate()
         now = timezone.now()
 
+        should_lookup_geo = False
         try:
             with transaction.atomic():
                 visitor, v_created = VisitorIP.objects.get_or_create(
                     ip_address=ip,
                     defaults={"total_visits": 1},
                 )
+                should_lookup_geo = v_created or not visitor.geo_looked_up
                 if not v_created:
                     VisitorIP.objects.filter(pk=visitor.pk).update(
                         total_visits=F("total_visits") + 1,
@@ -157,6 +160,7 @@ class VisitorAnalyticsTrackView(APIView):
         except IntegrityError:
             # Handle concurrent first-request race safely.
             visitor = VisitorIP.objects.get(ip_address=ip)
+            should_lookup_geo = not visitor.geo_looked_up
             VisitorIP.objects.filter(pk=visitor.pk).update(
                 total_visits=F("total_visits") + 1,
                 last_seen=now,
@@ -172,6 +176,9 @@ class VisitorAnalyticsTrackView(APIView):
                     last_path=path,
                     last_visit_at=now,
                 )
+
+        if should_lookup_geo:
+            dispatch_ip_geo_lookup(visitor.pk)
 
         resp = Response(
             {
@@ -220,6 +227,14 @@ class VisitorAnalyticsSummaryView(APIView):
             by_date_ips.setdefault(key, []).append(
                 {
                     "ip": row.visitor.ip_address,
+                    "location": row.visitor.location_label,
+                    "city": row.visitor.city,
+                    "region": row.visitor.region,
+                    "country": row.visitor.country,
+                    "country_code": row.visitor.country_code,
+                    "latitude": row.visitor.latitude,
+                    "longitude": row.visitor.longitude,
+                    "isp": row.visitor.isp,
                     "visits": row.visit_count,
                     "last_path": row.last_path,
                     "last_visit_at": row.last_visit_at.isoformat(),
