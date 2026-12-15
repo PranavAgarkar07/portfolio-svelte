@@ -6,7 +6,7 @@
     import { scrollY } from "$lib/stores/scroll";
     import { onMount } from "svelte";
     import { afterNavigate, goto } from "$app/navigation";
-    import { initAnalytics, pageview } from "$lib/analytics";
+    import { initAnalytics, pageview, trackVisit } from "$lib/analytics";
     import type Lenis from "lenis";
     import Header from "$lib/components/Header.svelte";
     import InteractiveBackdrop from "$lib/components/InteractiveBackdrop.svelte";
@@ -36,6 +36,7 @@
             const hash = window.location.hash.slice(1);
             initAnalytics();
             pageview(window.location.pathname);
+            trackVisit(window.location.pathname);
 
         function applyTheme(value: 'dark' | 'light') {
             document.getElementById('theme-guard')?.remove();
@@ -195,6 +196,12 @@
     });
 
     afterNavigate((navigation) => {
+        const toUrl = navigation.to?.url;
+        const fromUrl = navigation.from?.url;
+        if (toUrl && fromUrl && toUrl.pathname !== fromUrl.pathname) {
+            pageview(toUrl.pathname);
+            trackVisit(toUrl.pathname);
+        }
         const hash = (navigation.to as { hash?: string } | null)?.hash;
         if (!hash) return;
         const el = document.getElementById(hash);

@@ -2,6 +2,7 @@
     import { onMount } from "svelte";
     import BlurText from "./BlurText.svelte";
     import { getResumeUrl } from "$lib/config";
+    import { skeletonImage } from "$lib/actions/skeletonImage";
 
     interface Props {
         profile: {
@@ -154,7 +155,9 @@
 
         <div class="hero-right-col">
             <div class="hero-avatar-card">
-                <img src={profile.avatar} alt={profile.name} width="280" height="280" sizes="(max-width: 600px) 280px, 280px" loading="lazy" decoding="async" />
+                <div class="hero-avatar-frame">
+                    <img use:skeletonImage src={profile.avatar} alt={profile.name} width="280" height="280" sizes="(max-width: 600px) 280px, 280px" loading="lazy" decoding="async" />
+                </div>
                 <div class="hero-stats-mini" aria-label="Quick stats">
                     {#each about.stats.slice(0, 3) as stat}
                         <div class="hero-stat-row">
@@ -241,8 +244,16 @@
             gap: 1rem;
             width: 100%;
         }
-        .hero-avatar-card img {
+        .hero-avatar-frame {
             width: 100%;
+            aspect-ratio: 1;
+            overflow: hidden;
+            position: relative;
+        }
+        .hero-avatar-card img {
+            display: block;
+            width: 100%;
+            height: 100%;
             aspect-ratio: 1;
             object-fit: cover;
             filter: grayscale(20%);

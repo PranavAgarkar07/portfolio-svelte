@@ -89,15 +89,39 @@
     }
 }
 
-// --- Shimmer Animation (for skeleton) ---
-@mixin shimmer($bg: #1a1a1a, $highlight: #2a2a2a) {
-    background: linear-gradient(90deg, $bg 25%, $highlight 50%, $bg 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s ease-in-out infinite;
+// --- Shimmer Animation (Instagram-style GPU wave for skeleton) ---
+@mixin shimmer($bg: #151a24, $highlight: rgba(255, 255, 255, 0.14)) {
+    position: relative;
+    overflow: hidden;
+    background-color: $bg;
+    animation: skeleton-pulse 1.8s ease-in-out infinite;
 
-    @keyframes shimmer {
-        0% { background-position: 200% 0; }
-        100% { background-position: -200% 0; }
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(
+            105deg,
+            transparent 18%,
+            rgba(255, 255, 255, 0.05) 38%,
+            $highlight 50%,
+            rgba(255, 255, 255, 0.05) 62%,
+            transparent 82%
+        );
+        transform: translate3d(-100%, 0, 0);
+        animation: shimmer-wave 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        will-change: transform;
+    }
+
+    @keyframes shimmer-wave {
+        0% { transform: translate3d(-100%, 0, 0); }
+        100% { transform: translate3d(100%, 0, 0); }
+    }
+
+    @keyframes skeleton-pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.76; }
     }
 }
 

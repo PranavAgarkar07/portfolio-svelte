@@ -1,9 +1,29 @@
 import { browser } from "$app/environment";
+import { API_BASE_URL } from "$lib/config";
 
 const SESSION_KEY = "portfolio_analytics_session";
 const EVENTS_KEY = "portfolio_analytics_events";
 
 let sessionId: string | null = null;
+let lastTrackedPath = "";
+let lastTrackedAt = 0;
+
+/** Send a lightweight non-blocking visit hit so the backend records daily unique + total counts by IP. */
+export function trackVisit(path: string): void {
+  if (!browser) return;
+  const cleanPath = (path || "/").slice(0, 255);
+  const now = Date.now();
+  if (cleanPath === lastTrackedPath && now - lastTrackedAt < 2500) return;
+  lastTrackedPath = cleanPath;
+  lastTrackedAt = now;
+
+  void fetch(`${API_BASE_URL}/api/v1/analytics/visit/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ path: cleanPath }),
+    keepalive: true,
+  }).catch(() => {});
+}
 
 function generateUUID(): string {
   if (crypto.randomUUID) return crypto.randomUUID();

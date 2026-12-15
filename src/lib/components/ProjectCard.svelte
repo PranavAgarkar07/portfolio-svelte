@@ -303,7 +303,7 @@
                     {/if}
                     {#if telemetryLoading && repoUrl && effectiveStars === null && effectiveForks === null}
                         <span class="gh-stats-skeleton" aria-hidden="true">
-                            <Skeleton width="64px" height="22px" />
+                            <Skeleton variant="pill" width="68px" height="22px" />
                         </span>
                     {:else if repoUrl}
                         {@render ghChip(true)}
@@ -414,7 +414,7 @@
                 {/if}
                 {#if telemetryLoading && repoUrl && effectiveStars === null && effectiveForks === null}
                     <span class="gh-stats-skeleton" aria-hidden="true">
-                        <Skeleton width="64px" height="22px" />
+                        <Skeleton variant="pill" width="68px" height="22px" />
                     </span>
                 {:else if repoUrl}
                     {@render ghChip(true)}

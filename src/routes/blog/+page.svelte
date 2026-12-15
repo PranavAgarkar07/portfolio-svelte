@@ -79,8 +79,26 @@
     </div>
   {:else if loadingPosts}
     <div class="blog-grid" aria-busy="true" aria-label="Loading blog posts">
-      <Skeleton variant="card" height="240px" />
-      <Skeleton variant="card" height="240px" />
+      {#each [0, 1] as cardIdx (cardIdx)}
+        <div class="blog-card-skeleton">
+          <Skeleton variant="card" width="100%" height="200px" />
+          <div class="blog-card-skeleton-body">
+            <div class="blog-card-skeleton-top">
+              <div class="blog-card-skeleton-tags">
+                <Skeleton variant="pill" width="58px" height="18px" />
+                <Skeleton variant="pill" width="72px" height="18px" />
+              </div>
+              <Skeleton width="76px" height="12px" />
+            </div>
+            <Skeleton width="82%" height="1.35rem" />
+            <Skeleton variant="text" count={2} />
+            <div class="blog-card-skeleton-meta">
+              <Skeleton variant="circle" width="22px" height="22px" />
+              <Skeleton width="120px" height="12px" />
+            </div>
+          </div>
+        </div>
+      {/each}
     </div>
   {:else}
     <div class="blog-empty">
@@ -170,6 +188,34 @@
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+  }
+  .blog-card-skeleton {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-left: 3px solid var(--border-color);
+    overflow: hidden;
+  }
+  .blog-card-skeleton-body {
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .blog-card-skeleton-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .blog-card-skeleton-tags {
+    display: flex;
+    gap: 0.45rem;
+  }
+  .blog-card-skeleton-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
   }
   .blog-empty {
     color: var(--text-muted);

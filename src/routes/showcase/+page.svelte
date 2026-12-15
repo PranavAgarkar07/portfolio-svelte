@@ -236,12 +236,21 @@
 				<Skeleton variant="card" />
 			</div>
 			<div class="demo-item">
-				<span class="demo-label">Custom Width</span>
-				<Skeleton variant="text" width="75%" />
+				<span class="demo-label">Feed Header (Circle + Text)</span>
+				<div style="display: flex; align-items: center; gap: 0.75rem;">
+					<Skeleton variant="circle" width="42px" height="42px" />
+					<div style="flex: 1;">
+						<Skeleton variant="text" count={2} />
+					</div>
+				</div>
 			</div>
 			<div class="demo-item">
-				<span class="demo-label">Custom Height</span>
-				<Skeleton variant="text" height="1rem" count={2} />
+				<span class="demo-label">Pills &amp; Chips</span>
+				<div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+					<Skeleton variant="pill" width="68px" height="24px" />
+					<Skeleton variant="pill" width="92px" height="24px" />
+					<Skeleton variant="pill" width="56px" height="24px" />
+				</div>
 			</div>
 		</div>
 	</section>

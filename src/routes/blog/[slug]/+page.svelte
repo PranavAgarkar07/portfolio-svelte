@@ -297,13 +297,21 @@
       </nav>
     {/if}
   {:else if loadingPost}
-    <div class="post-skeleton" aria-busy="true" aria-label="Loading article">
-      <Skeleton width="110px" height="0.85rem" />
-      <Skeleton width="85%" height="2.2rem" style="margin-top: 1rem" />
-      <Skeleton width="45%" height="0.9rem" style="margin-top: 0.75rem" />
-      <Skeleton variant="card" width="100%" height="260px" style="margin: 1.75rem 0" />
+    <div class="post-article post-skeleton" aria-busy="true" aria-label="Loading article">
+      <div class="post-skeleton-tags">
+        <Skeleton variant="pill" width="64px" height="20px" />
+        <Skeleton variant="pill" width="84px" height="20px" />
+      </div>
+      <Skeleton width="88%" height="2.2rem" style="margin-top: 1rem" />
+      <Skeleton width="62%" height="2.2rem" style="margin-top: 0.45rem" />
+      <div class="post-skeleton-meta">
+        <Skeleton variant="circle" width="28px" height="28px" />
+        <Skeleton width="180px" height="0.85rem" />
+      </div>
+      <Skeleton variant="card" width="100%" height="280px" style="margin: 1.75rem 0" />
       <Skeleton variant="text" count={5} />
-      <Skeleton variant="text" count={4} style="margin-top: 1.25rem" />
+      <Skeleton variant="rect" width="100%" height="110px" style="margin: 1.5rem 0" />
+      <Skeleton variant="text" count={4} />
     </div>
   {:else}
     <div class="post-error" role="alert">Post not found.</div>
@@ -812,6 +820,17 @@
     .pn-item:hover {
       transform: none;
     }
+  }
+
+  .post-skeleton-tags {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .post-skeleton-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
   }
 
   .post-error {

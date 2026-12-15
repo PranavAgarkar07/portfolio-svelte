@@ -125,7 +125,7 @@
 
     ${PACK_UTILS}
 
-    // Manual 4-tap bilinear interpolation over 16-bit packed wave field
+    // Fast 4-tap bilinear sample
     float sampleWave(vec2 uv) {
       vec2 pos = uv * u_waveSize - 0.5;
       vec2 f = fract(pos);
@@ -142,39 +142,11 @@
       return mix(mix(h00, h10, s.x), mix(h01, h11, s.x), s.y);
     }
 
-    // Smooth 2D value noise for wide low-frequency architectural silk folds
+    // Single cheap noise for vignette/grain only
     float hash12(vec2 p) {
       vec3 p3 = fract(vec3(p.xyx) * 0.1031);
       p3 += dot(p3, p3.yzx + 33.33);
       return fract((p3.x + p3.y) * p3.z);
-    }
-
-    float vnoise(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      return mix(
-        mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
-        mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
-        u.y
-      );
-    }
-
-    float silkField(vec2 st, float t) {
-      vec2 warp = vec2(
-        vnoise(st * 1.15 + vec2(t * 0.032, -t * 0.021)),
-        vnoise(st * 1.15 + vec2(-t * 0.024, t * 0.028) + 7.4)
-      );
-      vec2 q = st * 1.4 + warp * 0.65 + vec2(t * 0.018, -t * 0.014);
-      float a = vnoise(q);
-      float b = vnoise(q * 1.95 + vec2(3.1, -1.7));
-      return a * 0.68 + b * 0.32;
-    }
-
-    float heightAt(vec2 uv, vec2 st, float t) {
-      float silk = silkField(st, t) * 0.24;
-      float wave = sampleWave(uv) * 0.72;
-      return silk + wave;
     }
 
     void main() {
@@ -182,68 +154,54 @@
       vec2 st = (gl_FragCoord.xy - 0.5 * u_res) / minDim;
       st.y -= u_scroll * 0.14;
 
-      float eps = 0.0045;
-      vec2 uvEps = eps * (minDim / u_res);
+      // Single sample + finite-difference normal (2 samples vs 4)
+      float hC = sampleWave(v_uv);
+      float eps = 0.003;
+      float hX = sampleWave(v_uv + vec2(eps, 0.0));
+      float hY = sampleWave(v_uv + vec2(0.0, eps));
 
-      float hC = heightAt(v_uv, st, u_time);
-      float hX = heightAt(v_uv + vec2(uvEps.x, 0.0), st + vec2(eps, 0.0), u_time);
-      float hY = heightAt(v_uv + vec2(0.0, uvEps.y), st + vec2(0.0, eps), u_time);
+      vec3 normal = normalize(vec3((hC - hX) * 8.0, (hC - hY) * 8.0, 0.18));
+      float waveSlope = clamp(length(normal.xy) * 1.2, 0.0, 1.0);
 
-      vec3 normal = normalize(vec3((hC - hX) * 6.5, (hC - hY) * 6.5, 0.22));
-      float waveOnly = sampleWave(v_uv);
-      float waveSlope = clamp(length(normal.xy) * 1.45, 0.0, 1.0);
-
-      // Primary grazing studio key light + subtle pointer rim light
+      // Single key light (no mouse rim light on mobile to save ALU)
       vec3 keyDir = normalize(vec3(-0.38, 0.55, 0.74));
       float diffuse = clamp(dot(normal, keyDir), 0.0, 1.0);
+      float specKey = pow(max(dot(normal, normalize(keyDir + vec3(0.0, 0.0, 1.0))), 0.0), 16.0);
 
-      vec2 mouseUv = u_mouse / max(u_res, vec2(1.0));
-      vec2 aspect = u_res / minDim;
-      vec3 toMouse = vec3((mouseUv - v_uv) * aspect, 0.42);
-      vec3 mouseDir = normalize(toMouse);
-      vec3 viewDir = vec3(0.0, 0.0, 1.0);
-      vec3 halfVec = normalize(mouseDir + viewDir);
-      float mouseDist = length((v_uv - mouseUv) * aspect);
+      // Center stage mask
+      float quietStage = mix(0.7, 1.0, smoothstep(0.15, 0.7, abs(v_uv.x - 0.5) * 2.0));
 
-      float specKey = pow(max(dot(normal, normalize(keyDir + viewDir)), 0.0), 22.0);
-      float specMouse = pow(max(dot(normal, halfVec), 0.0), 34.0) * exp(-mouseDist * mouseDist * 3.8) * u_hover;
-      float poolLight = exp(-mouseDist * mouseDist * 2.4) * u_hover;
-
-      // Keep center typography stage calm and high-contrast
-      float quietStage = mix(0.65, 1.0, smoothstep(0.12, 0.72, abs(v_uv.x - 0.5) * 2.0));
-
-      // Obsidian dark palette
-      vec3 darkDeep = vec3(0.012, 0.016, 0.021);     // #030405
-      vec3 darkSwell = vec3(0.043, 0.059, 0.082);    // subtle slate sheen
+      // Palettes
+      vec3 darkDeep = vec3(0.012, 0.016, 0.021);
+      vec3 darkSwell = vec3(0.043, 0.059, 0.082);
       vec3 darkSpec = vec3(0.72, 0.80, 0.90);
-      vec3 darkAccent = vec3(1.0, 0.267, 0.0);       // #ff4400
+      vec3 darkAccent = vec3(1.0, 0.267, 0.0);
 
-      // Warm ceramic plaster light palette
-      vec3 lightDeep = vec3(0.980, 0.976, 0.968);    // #fcfbf9
+      vec3 lightDeep = vec3(0.980, 0.976, 0.968);
       vec3 lightSwell = vec3(0.918, 0.906, 0.886);
       vec3 lightSpec = vec3(1.0, 1.0, 1.0);
-      vec3 lightAccent = vec3(0.851, 0.255, 0.0);    // #d94100
+      vec3 lightAccent = vec3(0.851, 0.255, 0.0);
 
-      float swellMix = smoothstep(0.04, 0.23, silkField(st, u_time) * 0.24) * quietStage;
-      vec3 darkCol = mix(darkDeep, darkSwell, swellMix * 0.85 + diffuse * 0.18);
-      darkCol += darkSpec * (specKey * 0.055 * quietStage + specMouse * 0.26);
-      darkCol += darkSwell * poolLight * 0.45;
-      darkCol += darkAccent * (abs(waveOnly) * 0.28 + waveSlope * 0.16) * clamp(poolLight * 0.85 + abs(waveOnly) * 1.4, 0.0, 0.55);
+      // Single swell factor from wave height (no silkField)
+      float swellMix = smoothstep(0.05, 0.25, abs(hC) * 0.5) * quietStage;
 
-      vec3 lightCol = mix(lightDeep, lightSwell, swellMix * 0.72 + (1.0 - diffuse) * 0.16);
-      lightCol += lightSpec * (specKey * 0.24 * quietStage + specMouse * 0.35);
-      lightCol -= vec3(0.025, 0.028, 0.032) * waveSlope * clamp(abs(waveOnly) * 1.8, 0.0, 0.45);
-      lightCol = mix(lightCol, lightAccent, clamp(abs(waveOnly) * 0.42 * waveSlope, 0.0, 0.28));
+      vec3 darkCol = mix(darkDeep, darkSwell, swellMix * 0.7 + diffuse * 0.15);
+      darkCol += darkSpec * (specKey * 0.06 * quietStage);
+      darkCol += darkAccent * (abs(hC) * 0.25 + waveSlope * 0.12);
+
+      vec3 lightCol = mix(lightDeep, lightSwell, swellMix * 0.6 + (1.0 - diffuse) * 0.12);
+      lightCol += lightSpec * (specKey * 0.2 * quietStage);
+      lightCol = mix(lightCol, lightAccent, clamp(abs(hC) * 0.3 * waveSlope, 0.0, 0.22));
 
       vec3 col = mix(darkCol, lightCol, u_light);
 
-      // Soft cinema vignette in dark mode
-      float vig = smoothstep(1.38, 0.32, length(v_uv - 0.5) * 1.42);
-      col *= mix(0.80 + 0.20 * vig, 1.0, u_light);
+      // Cheap vignette
+      float vig = smoothstep(1.3, 0.35, length(v_uv - 0.5) * 1.3);
+      col *= mix(0.82 + 0.18 * vig, 1.0, u_light);
 
-      // Subtle optical film grain to eliminate 8-bit gradient banding
+      // Single grain sample
       float grain = hash12(gl_FragCoord.xy + fract(u_time * 13.7) * 97.0) - 0.5;
-      col += grain * mix(0.016, 0.011, u_light);
+      col += grain * mix(0.014, 0.009, u_light);
 
       gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
     }
@@ -320,6 +278,22 @@
 
     const bootWebGL = () => {
       if (disposed) return;
+
+      // Skip WebGL on mobile viewports OR very low-end devices
+      const vw = canvas.clientWidth || window.innerWidth;
+      const isMobileViewport = vw < 768;
+      
+      const hwConcurrency = navigator.hardwareConcurrency || 4;
+      const deviceMemory = (navigator as any).deviceMemory || 4;
+      const isLowEnd = hwConcurrency <= 2 || deviceMemory < 2;
+
+      if (isLowEnd || isMobileTouch || isMobileViewport) {
+        // On mobile or low-end, skip simulation entirely — use 2D fallback
+        // (the CSS dot-matrix + noise overlay provides the visual identity)
+        setupFallback2D();
+        return;
+      }
+
       const gl = canvas.getContext('webgl', {
         alpha: false,
         antialias: false,
@@ -348,8 +322,9 @@
       gl.STATIC_DRAW,
     );
 
-    const simW = isMobileTouch ? 160 : 240;
-    let simH = Math.max(96, Math.round(simW * (window.innerHeight / Math.max(window.innerWidth, 1))));
+    // Much lower sim resolution on mobile; desktop keeps 240
+    const simW = isMobileTouch ? 96 : 240;
+    let simH = Math.max(64, Math.round(simW * (window.innerHeight / Math.max(window.innerWidth, 1))));
 
     const createWaveTarget = (w: number, h: number) => {
       const tex = gl.createTexture();
@@ -428,10 +403,19 @@
     let mobileActiveUntil = 0;
     let lastDrawMs = 0;
 
+    const MAX_CANVAS_DIM = 1920; // Cap backbuffer to ~1920px on longest side
+    
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, isMobileTouch ? 1.0 : 1.5);
       const vw = canvas.clientWidth || window.innerWidth;
       const vh = canvas.clientHeight || window.innerHeight;
+      
+      // Cap physical backbuffer dimensions
+      const maxDim = Math.max(vw, vh);
+      if (maxDim * dpr > MAX_CANVAS_DIM) {
+        dpr = MAX_CANVAS_DIM / maxDim;
+      }
+      
       width = Math.max(1, Math.floor(vw * dpr));
       height = Math.max(1, Math.floor(vh * dpr));
       if (canvas.width !== width || canvas.height !== height) {
@@ -513,8 +497,9 @@
       rafId = 0;
       if (document.hidden || reduceMotion) return;
 
+      // Aggressive mobile throttling: 15fps during interaction, 2fps idle
       const inMobileBurst = isMobileTouch && now < mobileActiveUntil;
-      const targetInterval = isMobileTouch ? (inMobileBurst ? 16 : 66) : 0;
+      const targetInterval = isMobileTouch ? (inMobileBurst ? 66 : 500) : 0;
 
       if (!targetInterval || now - lastDrawMs >= targetInterval) {
         lastDrawMs = now;
@@ -531,11 +516,11 @@
     };
 
     const drawOnce = () => renderDisplay(performance.now());
-    const wakeBurst = (durationMs = 2400) => {
+    const wakeBurst = (durationMs = 1200) => {
       mobileActiveUntil = Math.max(mobileActiveUntil, performance.now() + durationMs);
     };
     triggerLightRedraw = () => {
-      wakeBurst(800);
+      wakeBurst(400);
       if (reduceMotion) drawOnce();
     };
 
@@ -555,7 +540,7 @@
     const onPointerMove = (e: PointerEvent) => {
       updateMouseNorm(e.clientX, e.clientY);
       targetHover = 1;
-      wakeBurst();
+      wakeBurst(800);
       if (reduceMotion) drawOnce();
     };
 
@@ -570,7 +555,7 @@
       prevNormY = mouseNormY;
       targetHover = 1;
       clickDrop = 1.0;
-      wakeBurst(2800);
+      wakeBurst(1400);
     };
 
     const onTouchStart = (e: TouchEvent) => {
@@ -581,7 +566,7 @@
       prevNormY = mouseNormY;
       targetHover = 1;
       clickDrop = 0.85;
-      wakeBurst(2600);
+      wakeBurst(1300);
     };
 
     const onTouchMove = (e: TouchEvent) => {
@@ -589,18 +574,18 @@
       const t = e.touches[0];
       updateMouseNorm(t.clientX, t.clientY);
       targetHover = 1;
-      wakeBurst(2200);
+      wakeBurst(1100);
     };
 
     const onScroll = () => {
       targetScroll = window.scrollY / Math.max(window.innerHeight, 1);
-      wakeBurst(1400);
+      wakeBurst(700);
       if (reduceMotion) drawOnce();
     };
 
     const onResize = () => {
       resize();
-      wakeBurst(600);
+      wakeBurst(300);
       if (reduceMotion) drawOnce();
     };
 
