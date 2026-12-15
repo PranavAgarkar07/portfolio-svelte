@@ -36,3 +36,6 @@ skills-lock.json
 
 # Go bootstrap binary
 backend/bootstrap
+docs
+*.zip
+PORTFOLIO_FIX_REPORT.md
