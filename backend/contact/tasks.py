@@ -1,4 +1,4 @@
-"""Async django-q2 contact webhook task with Neon connection hygiene."""
+"""Background contact webhook task with Neon connection hygiene."""
 
 import os
 

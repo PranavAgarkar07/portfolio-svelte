@@ -176,7 +176,6 @@ INSTALLED_APPS = [
     "taggit",
     "rest_framework",
     "corsheaders",
-    "django_q",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -285,18 +284,6 @@ REST_FRAMEWORK = {
         "contact": os.getenv("CONTACT_THROTTLE_RATE", "5/hour"),
     },
     "NUM_PROXIES": int(os.getenv("DRF_NUM_PROXIES", "1")),
-}
-
-# Django-Q2 (ORM broker on Neon PostgreSQL)
-Q_CLUSTER = {
-    "name": "portfolio-q2",
-    "orm": "default",
-    "workers": int(os.getenv("Q2_WORKERS", "2")),
-    "timeout": 60,
-    "retry": 120,
-    "queue_limit": 50,
-    "bulk": 10,
-    "catch_up": False,
 }
 
 if not DEBUG and not IS_TESTING:

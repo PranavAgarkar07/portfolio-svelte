@@ -1,4 +1,4 @@
-"""Background django-q2 task polling GitHub API and live demo latency."""
+"""Telemetry sync task polling GitHub API and live demo latency."""
 
 import ipaddress
 import os

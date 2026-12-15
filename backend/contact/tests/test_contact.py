@@ -24,14 +24,14 @@ class ContactEndpointTests(APITestCase):
             "subject": "Internship",
             "message": "Interested in discussing backend engineering roles.",
         }
-        with patch("contact.views.async_task") as mock_async:
+        with patch("contact.views.dispatch_contact_webhook") as mock_dispatch:
             resp = self.client.post("/api/v1/contact/", payload, format="json")
 
         self.assertEqual(resp.status_code, 201)
         self.assertEqual(resp.headers.get("Cache-Control"), "no-store")
         self.assertEqual(ContactInquiry.objects.count(), 1)
         inquiry = ContactInquiry.objects.first()
-        mock_async.assert_called_once_with("contact.tasks.send_contact_webhook", inquiry.id)
+        mock_dispatch.assert_called_once_with(inquiry.id)
 
     def test_honeypot_returns_202_without_saving_or_enqueuing(self):
         payload = {
@@ -41,12 +41,12 @@ class ContactEndpointTests(APITestCase):
             "message": "Buy cheap backlinks right now please.",
             "website": "https://spam.invalid",
         }
-        with patch("contact.views.async_task") as mock_async:
+        with patch("contact.views.dispatch_contact_webhook") as mock_dispatch:
             resp = self.client.post("/api/v1/contact/", payload, format="json")
 
         self.assertEqual(resp.status_code, 202)
         self.assertEqual(ContactInquiry.objects.count(), 0)
-        mock_async.assert_not_called()
+        mock_dispatch.assert_not_called()
 
     @override_settings(
         REST_FRAMEWORK={
@@ -64,7 +64,7 @@ class ContactEndpointTests(APITestCase):
             "email": "bob@example.com",
             "message": "Checking rate limit enforcement cleanly.",
         }
-        with patch("contact.views.async_task"):
+        with patch("contact.views.dispatch_contact_webhook"):
             r1 = self.client.post("/api/v1/contact/", payload, format="json")
             r2 = self.client.post("/api/v1/contact/", payload, format="json")
             r3 = self.client.post("/api/v1/contact/", payload, format="json")

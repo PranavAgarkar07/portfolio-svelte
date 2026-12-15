@@ -4,7 +4,7 @@ from django.db import models
 
 
 class ProjectTelemetry(models.Model):
-    """Persisted telemetry snapshot updated by django-q2 worker tasks."""
+    """Persisted telemetry snapshot updated by telemetry sync tasks."""
 
     project = models.OneToOneField(
         "portfolio.ProjectPage",

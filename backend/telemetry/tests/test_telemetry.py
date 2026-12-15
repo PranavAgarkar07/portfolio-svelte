@@ -1,10 +1,9 @@
-"""Unit and integration tests for telemetry API, django-q2 task hygiene, SSRF guard, and schedules."""
+"""Unit and integration tests for telemetry API, task hygiene, SSRF guard, and sync command."""
 
 from unittest.mock import MagicMock, patch
 
 from django.core.management import call_command
 from django.utils import timezone
-from django_q.models import Schedule
 from rest_framework.test import APITestCase
 from wagtail.models import Page, Site
 
@@ -159,9 +158,11 @@ class TelemetryTests(APITestCase):
         p2_tel = ProjectTelemetry.objects.get(project=self.p2)
         self.assertIn("upstream timeout", p2_tel.last_error)
 
-    def test_setup_schedules_is_idempotent(self):
-        call_command("setup_schedules")
-        call_command("setup_schedules")
-        qs = Schedule.objects.filter(name="sync-projects-telemetry")
-        self.assertEqual(qs.count(), 1)
-        self.assertEqual(qs.first().func, "telemetry.tasks.sync_projects_telemetry")
+    def test_sync_telemetry_command_invokes_sync(self):
+        with patch(
+            "telemetry.management.commands.sync_telemetry.sync_projects_telemetry",
+            return_value={"synced": 2, "errors": 0},
+        ) as mock_sync:
+            call_command("sync_telemetry")
+
+        mock_sync.assert_called_once_with()
