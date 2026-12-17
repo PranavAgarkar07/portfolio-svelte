@@ -387,29 +387,22 @@ section {
 }
 
 /* Below-the-fold sections skip layout/paint until scrolled near the viewport.
-   Fallback heights are matched to the rendered sections per breakpoint so the
-   initial scrollbar/height stays accurate; `auto` remembers real heights after
-   first render. */
+   Only sections without position:fixed descendants are included: layout
+   containment from content-visibility would otherwise become the containing
+   block for fixed overlays (e.g. certificate peek/drawer, badge preview) and
+   offset them relative to the section instead of the viewport. */
 #skills,
-#about,
-#certifications,
 #contact {
     content-visibility: auto;
 }
 #skills { contain-intrinsic-size: auto 839px; }
-#about { contain-intrinsic-size: auto 429px; }
-#certifications { contain-intrinsic-size: auto 2027px; }
 #contact { contain-intrinsic-size: auto 753px; }
 @media (max-width: 900px) {
     #skills { contain-intrinsic-size: auto 1392px; }
-    #about { contain-intrinsic-size: auto 736px; }
-    #certifications { contain-intrinsic-size: auto 4049px; }
     #contact { contain-intrinsic-size: auto 1151px; }
 }
 @media (max-width: 480px) {
     #skills { contain-intrinsic-size: auto 2303px; }
-    #about { contain-intrinsic-size: auto 952px; }
-    #certifications { contain-intrinsic-size: auto 3496px; }
     #contact { contain-intrinsic-size: auto 1254px; }
 }
 
