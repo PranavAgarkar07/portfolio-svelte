@@ -1,5 +1,83 @@
 /* Critical CSS — above-the-fold only */
 /* Aerospace Brutalism / Industrial Luxury Theme */
+
+/* Self-hosted brand fonts — same typefaces as before, but served from our
+   own origin so they are available during first paint instead of after
+   hydration. The *-Fallback faces use size-adjust + metric overrides so the
+   swap from fallback to the webfont does not reflow the hero (CLS). */
+@font-face {
+    font-family: 'Space Grotesk';
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('fonts/space-grotesk-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Clash Display';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('fonts/clash-display-500.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Clash Display';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('fonts/clash-display-600.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Clash Display';
+    font-style: normal;
+    font-weight: 700 900;
+    font-display: swap;
+    src: url('fonts/clash-display-700.woff2') format('woff2');
+}
+
+/* Metric-matched fallbacks (Arial ~ Helvetica ~ Liberation Sans ~ Arimo). */
+@font-face {
+    font-family: 'Space Grotesk Fallback';
+    font-weight: 300 500;
+    src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Arimo');
+    size-adjust: 107.7%;
+    ascent-override: 91%;
+    descent-override: 26.93%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'Space Grotesk Fallback';
+    font-weight: 600 700;
+    src: local('Arial Bold'), local('Helvetica Bold'), local('Liberation Sans Bold'), local('Arimo Bold');
+    size-adjust: 89.7%;
+    ascent-override: 109.25%;
+    descent-override: 32.33%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'Clash Display Fallback';
+    font-weight: 400 500;
+    src: local('Arial'), local('Helvetica'), local('Liberation Sans'), local('Arimo');
+    size-adjust: 105%;
+    ascent-override: 84.76%;
+    descent-override: 23.81%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'Clash Display Fallback';
+    font-weight: 600 900;
+    src: local('Arial Bold'), local('Helvetica Bold'), local('Liberation Sans Bold'), local('Arimo Bold');
+    size-adjust: 105%;
+    ascent-override: 84.76%;
+    descent-override: 23.81%;
+    line-gap-override: 0%;
+}
+
 :root {
     --bg-dark: #030405;
     --surface-dark: #0e1116;
@@ -21,8 +99,8 @@
     --grid-line: rgba(255, 255, 255, 0.08);
     --field-frame: rgba(255, 255, 255, 0.09);
     --field-mark: rgba(255, 255, 255, 0.34);
-    --font-heading: 'Clash Display', sans-serif;
-    --font-body: 'Space Grotesk', sans-serif;
+    --font-heading: 'Clash Display', 'Clash Display Fallback', sans-serif;
+    --font-body: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
     --nav-height: 80px;
     --radius: 0px;
 }
@@ -91,6 +169,25 @@ body {
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
     opacity: 0.06;
     pointer-events: none;
+}
+
+/* Keep the skip link out of flow before the full stylesheet arrives. */
+.skip-link {
+    position: fixed;
+    top: -100%;
+    left: 1rem;
+    z-index: 100000;
+    padding: 0.5rem 1rem;
+    background: var(--accent);
+    color: #030405;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+    top: 0.5rem;
 }
 
 /* Legacy dot-matrix rules removed in favor of InteractiveBackdrop.svelte */
@@ -190,8 +287,13 @@ a {
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    min-height: 100vh;
-    padding-top: var(--nav-height);
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    min-height: 60vh;
+    padding: 4rem 0;
+    position: relative;
+    z-index: 1;
 }
 
 .hero-left-col {
@@ -297,4 +399,18 @@ a {
 
 .text-accent {
     color: var(--accent);
+}
+
+@media (max-width: 900px) {
+    .hero-inner {
+        min-height: auto;
+        padding: 3rem 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-inner {
+        padding: 2.5rem 0;
+        min-height: auto;
+    }
 }

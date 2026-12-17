@@ -6,8 +6,10 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
-		"prebuild": "npm run build:content",
+		"prebuild": "npm run build:content && npm run sync:css",
+		"predev": "npm run sync:css",
 		"build:content": "node scripts/build-content.js",
+		"sync:css": "cp src/styles.css static/styles.css && cp src/styles.critical.css static/styles.critical.css && cp src/light-mode.css static/light-mode.css",
 		"cms": "node scripts/cms.mjs",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",

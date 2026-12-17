@@ -123,6 +123,15 @@
         0%, 100% { opacity: 1; }
         50% { opacity: 0.76; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+
+        &::after {
+            animation: none;
+            display: none;
+        }
+    }
 }
 
 // --- Reduced Motion Safety ---

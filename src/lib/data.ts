@@ -308,19 +308,23 @@ export const portfolioData = {
         "Encrypted task manager with JWT/OAuth authentication and AES-128-CBC encryption, achieving 1,247 req/min throughput. Replaced manual tracking workflows with a secure API-first system. Built with Django REST Framework and React.",
       images: [
         {
-          src: "images/taskvault/HomepageSS.webp",
+          src: "images/taskvault/HomepageSS-card.webp",
+          fullSrc: "images/taskvault/HomepageSS.webp",
           alt: "TaskVault Lite homepage",
         },
         {
-          src: "images/taskvault/LoginPageSS.webp",
+          src: "images/taskvault/LoginPageSS-card.webp",
+          fullSrc: "images/taskvault/LoginPageSS.webp",
           alt: "TaskVault Lite login page with OAuth options",
         },
         {
-          src: "images/taskvault/MainDashboardSS.webp",
+          src: "images/taskvault/MainDashboardSS-card.webp",
+          fullSrc: "images/taskvault/MainDashboardSS.webp",
           alt: "TaskVault Lite main dashboard with task list",
         },
         {
-          src: "images/taskvault/secureDBwithEncrypetedTasks.webp",
+          src: "images/taskvault/secureDBwithEncrypetedTasks-card.webp",
+          fullSrc: "images/taskvault/secureDBwithEncrypetedTasks.webp",
           alt: "TaskVault Lite secure database with encrypted tasks",
         },
       ],
@@ -347,19 +351,23 @@ export const portfolioData = {
       githubStars: 8,
       images: [
         {
-          src: "images/kisanrakshak/01-dashboard.webp",
+          src: "images/kisanrakshak/01-dashboard-card.webp",
+          fullSrc: "images/kisanrakshak/01-dashboard.webp",
           alt: "KisanRakshak CDI heatmap dashboard showing all 10 Vidarbha districts ranked by Crop Distress Index",
         },
         {
-          src: "images/kisanrakshak/02-district-detail.webp",
+          src: "images/kisanrakshak/02-district-detail-card.webp",
+          fullSrc: "images/kisanrakshak/02-district-detail.webp",
           alt: "District detail view with SHAP waterfall chart explaining feature contributions to CDI score",
         },
         {
-          src: "images/kisanrakshak/03-notifications.webp",
+          src: "images/kisanrakshak/03-notifications-card.webp",
+          fullSrc: "images/kisanrakshak/03-notifications.webp",
           alt: "Alert notification panel with PDF distress report generation and CDI threshold-based severity levels",
         },
         {
-          src: "images/kisanrakshak/06-dashboard-full.webp",
+          src: "images/kisanrakshak/06-dashboard-full-card.webp",
+          fullSrc: "images/kisanrakshak/06-dashboard-full.webp",
           alt: "Full dashboard overview with CDI trend chart, district ranking table, and alert timeline",
         },
       ],
@@ -390,19 +398,23 @@ export const portfolioData = {
       githubStars: 6,
       images: [
         {
-          src: "images/beamsync-mobile/permissions.webp",
+          src: "images/beamsync-mobile/permissions-card.webp",
+          fullSrc: "images/beamsync-mobile/permissions.webp",
           alt: "BeamSync Mobile permissions screen with camera and Wi-Fi status indicators",
         },
         {
-          src: "images/beamsync-mobile/homescreen.webp",
+          src: "images/beamsync-mobile/homescreen-card.webp",
+          fullSrc: "images/beamsync-mobile/homescreen.webp",
           alt: "BeamSync Mobile home screen with Receive and Send action cards",
         },
         {
-          src: "images/beamsync-mobile/uploadscreen.webp",
+          src: "images/beamsync-mobile/uploadscreen-card.webp",
+          fullSrc: "images/beamsync-mobile/uploadscreen.webp",
           alt: "BeamSync Mobile upload screen showing file selection and transfer progress",
         },
         {
-          src: "images/beamsync-mobile/history.webp",
+          src: "images/beamsync-mobile/history-card.webp",
+          fullSrc: "images/beamsync-mobile/history.webp",
           alt: "BeamSync Mobile transfer history with timestamps and status indicators",
         },
       ],

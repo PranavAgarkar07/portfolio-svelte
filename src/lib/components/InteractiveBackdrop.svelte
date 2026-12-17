@@ -243,6 +243,7 @@
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMobileTouch = window.matchMedia('(pointer: coarse)').matches;
+    const MAX_CANVAS_DIM = 1920;
 
     let disposed = false;
     let teardown: (() => void) | null = null;
@@ -253,9 +254,15 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       const drawFallback = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        const w = (canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr)));
-        const h = (canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr)));
+        const vw = canvas.clientWidth || window.innerWidth;
+        const vh = canvas.clientHeight || window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const maxDim = Math.max(vw, vh);
+        if (maxDim * dpr > MAX_CANVAS_DIM) {
+          dpr = MAX_CANVAS_DIM / maxDim;
+        }
+        const w = (canvas.width = Math.max(1, Math.floor(vw * dpr)));
+        const h = (canvas.height = Math.max(1, Math.floor(vh * dpr)));
         const grad = ctx.createRadialGradient(w * 0.5, h * 0.35, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
         if (isLight) {
           grad.addColorStop(0, '#fcfbf9');
@@ -288,8 +295,7 @@
       const isLowEnd = hwConcurrency <= 2 || deviceMemory < 2;
 
       if (isLowEnd || isMobileTouch || isMobileViewport) {
-        // On mobile or low-end, skip simulation entirely — use 2D fallback
-        // (the CSS dot-matrix + noise overlay provides the visual identity)
+        // On mobile or low-end, skip simulation entirely — use the cheap 2D gradient fallback
         setupFallback2D();
         return;
       }
@@ -400,11 +406,9 @@
     let targetScroll = 0;
     let smoothScroll = 0;
     let smoothLight = lightFloat;
-    let mobileActiveUntil = 0;
+    let activeUntil = 0;
     let lastDrawMs = 0;
 
-    const MAX_CANVAS_DIM = 1920; // Cap backbuffer to ~1920px on longest side
-    
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, isMobileTouch ? 1.0 : 1.5);
       const vw = canvas.clientWidth || window.innerWidth;
@@ -497,9 +501,11 @@
       rafId = 0;
       if (document.hidden || reduceMotion) return;
 
-      // Aggressive mobile throttling: 15fps during interaction, 2fps idle
-      const inMobileBurst = isMobileTouch && now < mobileActiveUntil;
-      const targetInterval = isMobileTouch ? (inMobileBurst ? 66 : 500) : 0;
+      // Frame budget: full rate only while the pointer/scroll is active.
+      // Mobile stays heavily throttled; desktop idles at 30fps instead of
+      // burning a 60fps GPU loop behind a page that is not being touched.
+      const inBurst = now < activeUntil;
+      const targetInterval = isMobileTouch ? (inBurst ? 66 : 500) : (inBurst ? 0 : 33);
 
       if (!targetInterval || now - lastDrawMs >= targetInterval) {
         lastDrawMs = now;
@@ -517,7 +523,7 @@
 
     const drawOnce = () => renderDisplay(performance.now());
     const wakeBurst = (durationMs = 1200) => {
-      mobileActiveUntil = Math.max(mobileActiveUntil, performance.now() + durationMs);
+      activeUntil = Math.max(activeUntil, performance.now() + durationMs);
     };
     triggerLightRedraw = () => {
       wakeBurst(400);

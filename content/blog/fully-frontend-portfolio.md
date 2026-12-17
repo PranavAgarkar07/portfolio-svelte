@@ -5,7 +5,7 @@ date: 2026-11-09
 summary: "How I migrated my portfolio to a static-only stack on GitHub Pages: markdown + JSON content, no backend server."
 tags: ["svelte", "static", "portfolio"]
 published: true
-cover: "/images/blog/fullyStatic.png"
+cover: "/images/blog/fullyStatic.webp"
 ---
 
 # Building a Fully Frontend Portfolio

@@ -8,7 +8,7 @@ from core.models import DailyVisit, ResumeClickStat, VisitorIP
 def lookup_selected_ip_locations(modeladmin, request, queryset):
     updated = 0
     for visitor in queryset:
-        if lookup_and_save_ip_location(visitor.pk):
+        if lookup_and_save_ip_location(visitor.pk, force=True):
             updated += 1
     modeladmin.message_user(request, f"Updated location for {updated} visitor IP(s).")
 

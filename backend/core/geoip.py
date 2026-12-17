@@ -9,6 +9,7 @@ from django.db import close_old_connections
 from core.models import VisitorIP
 
 GEOIP_ENDPOINT_TEMPLATE = "https://ipwho.is/{ip}"
+_GEO_LOOKUP_SEMAPHORE = threading.BoundedSemaphore(4)
 
 
 def is_public_routable_ip(ip_str: str) -> bool:
@@ -31,12 +32,12 @@ def _safe_float(value) -> float | None:
         return None
 
 
-def lookup_and_save_ip_location(visitor_id: int) -> bool:
+def lookup_and_save_ip_location(visitor_id: int, *, force: bool = False) -> bool:
     """Fetch nearest city/region/country/lat-lon for a VisitorIP and persist once."""
     close_old_connections()
     try:
         visitor = VisitorIP.objects.filter(pk=visitor_id).first()
-        if not visitor or visitor.geo_looked_up:
+        if not visitor or (visitor.geo_looked_up and not force):
             return False
 
         if not is_public_routable_ip(visitor.ip_address):
@@ -72,9 +73,17 @@ def lookup_and_save_ip_location(visitor_id: int) -> bool:
 
 
 def dispatch_ip_geo_lookup(visitor_id: int) -> None:
-    """Run nearest-location IP lookup in a non-blocking daemon thread."""
-    threading.Thread(
-        target=lookup_and_save_ip_location,
-        args=(visitor_id,),
-        daemon=True,
-    ).start()
+    """Run nearest-location IP lookup in a bounded, non-blocking daemon thread."""
+    if not _GEO_LOOKUP_SEMAPHORE.acquire(blocking=False):
+        return
+
+    def _run() -> None:
+        try:
+            lookup_and_save_ip_location(visitor_id)
+        finally:
+            _GEO_LOOKUP_SEMAPHORE.release()
+
+    try:
+        threading.Thread(target=_run, daemon=True).start()
+    except RuntimeError:
+        _GEO_LOOKUP_SEMAPHORE.release()

@@ -1,11 +1,31 @@
 <script lang="ts">
+    import type { Component } from "svelte";
     import { resolveMediaUrl } from "$lib/api/portfolio";
     import { skeletonImage } from "$lib/actions/skeletonImage";
     import type { Certificate } from "$lib/types";
     import CertificateCard from "$lib/components/CertificateCard.svelte";
-    import CertificateDossierDrawer from "$lib/components/CertificateDossierDrawer.svelte";
 
     let { certificates }: { certificates: Certificate[] } = $props();
+
+    // Dossier drawer is split into its own chunk (StreamField renderer +
+    // sanitizer) and loaded when opened or during idle.
+    type DossierDrawerComponent = Component<{
+        certificate: Certificate | null;
+        list?: Certificate[];
+        onClose: () => void;
+        onSelect?: (cert: Certificate) => void;
+    }>;
+    let DossierDrawer = $state<DossierDrawerComponent | null>(null);
+    let dossierDrawerPromise: Promise<DossierDrawerComponent> | null = null;
+    function loadDossierDrawer(): Promise<DossierDrawerComponent> {
+        if (!dossierDrawerPromise) {
+            dossierDrawerPromise = import("$lib/components/CertificateDossierDrawer.svelte").then((mod) => {
+                DossierDrawer = mod.default as DossierDrawerComponent;
+                return DossierDrawer;
+            });
+        }
+        return dossierDrawerPromise;
+    }
 
     type Category = { key: string; label: string; rank: number; count: number };
 
@@ -128,6 +148,7 @@
     const inspectOrder = $derived([...anchorCerts, ...shown.filter((c) => !anchorIds.has(c.id))]);
 
     function openDossier(cert: Certificate) {
+        void loadDossierDrawer();
         peekCert = null;
         inspectCert = cert;
     }
@@ -158,7 +179,7 @@
     }
 </script>
 
-<div class="cs-shell">
+<div class="cs-shell" onpointerenter={() => { void loadDossierDrawer(); }}>
     {#if certificates.length > 0}
         <!-- ── Toolbar: Category filters + Dossier / Grid toggle ── -->
         <div class="cs-toolbar">
@@ -368,12 +389,14 @@
     {/if}
 {/if}
 
-<CertificateDossierDrawer
-    certificate={inspectCert}
-    list={inspectOrder}
-    onClose={() => (inspectCert = null)}
-    onSelect={(next) => (inspectCert = next)}
-/>
+{#if inspectCert && DossierDrawer}
+    <DossierDrawer
+        certificate={inspectCert}
+        list={inspectOrder}
+        onClose={() => (inspectCert = null)}
+        onSelect={(next) => (inspectCert = next)}
+    />
+{/if}
 
 <style>
     .cs-shell {

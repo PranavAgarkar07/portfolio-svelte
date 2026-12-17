@@ -25,6 +25,9 @@
     }: Props = $props();
 
     let items = $derived(Array.from({ length: count }));
+    let isInline = $derived(
+        Boolean(width && count === 1 && !width.trim().endsWith('%')),
+    );
 
     function resolveDimensions(i: number): string {
         const defaultWidth =
@@ -49,7 +52,7 @@
 
 <div
     class="skeleton-group{className ? ' ' + className : ''}"
-    class:is-inline={Boolean(width && count === 1)}
+    class:is-inline={isInline}
     aria-hidden="true"
     {...rest}
 >
@@ -82,7 +85,7 @@
 		overflow: hidden;
 		height: 0.7rem;
 		background-color: #161b24;
-		border-radius: 4px;
+		border-radius: 0;
 		animation: skeleton-breathe 1.8s ease-in-out infinite;
 
 		&::after {
@@ -114,12 +117,12 @@
 
 		&.skeleton-text {
 			height: 0.7rem;
-			border-radius: 4px;
+			border-radius: 0;
 		}
 
 		&.skeleton-rect {
 			height: 48px;
-			border-radius: 6px;
+			border-radius: 0;
 		}
 
 		&.skeleton-card {
@@ -129,13 +132,13 @@
 
 		&.skeleton-circle {
 			height: 40px;
-			border-radius: 9999px;
+			border-radius: 0;
 			flex-shrink: 0;
 		}
 
 		&.skeleton-pill {
 			height: 22px;
-			border-radius: 9999px;
+			border-radius: 0;
 		}
 
 		&.w-25 { width: 25%; }

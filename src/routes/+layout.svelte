@@ -7,6 +7,7 @@
     import { onMount } from "svelte";
     import { afterNavigate, goto } from "$app/navigation";
     import { initAnalytics, pageview, trackVisit } from "$lib/analytics";
+    import { onIdle } from "$lib/utils/idle";
     import type Lenis from "lenis";
     import Header from "$lib/components/Header.svelte";
     import InteractiveBackdrop from "$lib/components/InteractiveBackdrop.svelte";
@@ -30,6 +31,8 @@
 
     onMount(() => {
         let cleanup: (() => void) | undefined;
+        let cancelled = false;
+        let cancelMotionIdle: (() => void) | null = null;
         (async () => {
             let gsapInstance: any = null;
             let tickerCb: ((time: number) => void) | null = null;
@@ -40,6 +43,12 @@
 
         function applyTheme(value: 'dark' | 'light') {
             document.getElementById('theme-guard')?.remove();
+            // The inline script in app.html already set the class before
+            // hydration. Only run the transition guard when the class really
+            // has to change (user toggle / OS preference) — the initial
+            // subscribe used to force a synchronous layout on first paint.
+            const wantsLight = value === 'light';
+            if (document.body.classList.contains('light-mode') === wantsLight) return;
             const style = document.createElement('style');
             style.id = 'theme-guard';
             style.textContent = '*,*::before,*::after{transition-duration:0s!important;transition-property:none!important;animation-duration:0s!important}';
@@ -91,42 +100,49 @@
             } catch {}
         }
 
-        // F-P0-1: Activate non-blocking external CSS (fonts + icons) after first paint.
+        // F-P0-1: Activate non-blocking external CSS (icon font) after first paint.
         document.querySelectorAll('link[data-async-css]').forEach((el) => {
             (el as HTMLLinkElement).media = 'all';
         });
 
         const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
 
-        // F-P0-1: gsap/lenis dynamically imported, gated on full-motion desktop.
+        // F-P0-1: gsap/lenis dynamically imported on idle, gated on
+        // full-motion desktop, so they do not compete with hydration/LCP.
         if (!prefersReducedMotion && !isTouchDevice) {
-            try {
-                const [{ default: Lenis }, motion] = await Promise.all([
-                    import("lenis"),
-                    import("$lib/motion"),
-                ]);
-                const mods = await motion.ensureGsap();
-                if (mods) {
-                    const { gsap, ScrollTrigger } = mods;
-                    gsapInstance = gsap;
-                    document.documentElement.classList.add("lenis-active");
-                    lenis = new Lenis({
-                        duration: 1.2,
-                        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-                        orientation: "vertical",
-                        gestureOrientation: "vertical",
-                        smoothWheel: true,
-                    });
+            cancelMotionIdle = onIdle(() => {
+                void (async () => {
+                    if (cancelled) return;
+                    try {
+                        const [{ default: Lenis }, motion] = await Promise.all([
+                            import("lenis"),
+                            import("$lib/motion"),
+                        ]);
+                        const mods = await motion.ensureGsap();
+                        if (cancelled) return;
+                        if (mods) {
+                            const { gsap, ScrollTrigger } = mods;
+                            gsapInstance = gsap;
+                            document.documentElement.classList.add("lenis-active");
+                            lenis = new Lenis({
+                                duration: 1.2,
+                                easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                                orientation: "vertical",
+                                gestureOrientation: "vertical",
+                                smoothWheel: true,
+                            });
 
-                    lenis.on("scroll", ScrollTrigger.update);
+                            lenis.on("scroll", ScrollTrigger.update);
 
-                    tickerCb = (time: number) => {
-                        lenis!.raf(time * 1000);
-                        scrollY.set(lenis!.scroll);
-                    };
-                    gsapInstance.ticker.add(tickerCb);
-                }
-            } catch {}
+                            tickerCb = (time: number) => {
+                                lenis!.raf(time * 1000);
+                                scrollY.set(lenis!.scroll);
+                            };
+                            gsapInstance.ticker.add(tickerCb);
+                        }
+                    } catch {}
+                })();
+            }, 2000);
         }
 
         const initialHash = window.location.hash.slice(1);
@@ -192,7 +208,11 @@
                 if (gsapInstance && tickerCb) gsapInstance.ticker.remove(tickerCb);
             };
         })();
-        return () => cleanup?.();
+        return () => {
+            cancelled = true;
+            cancelMotionIdle?.();
+            cleanup?.();
+        };
     });
 
     afterNavigate((navigation) => {
@@ -227,7 +247,7 @@
     const imgSrc = dev
         ? "'self' data: https: http://localhost:8000 http://127.0.0.1:8000"
         : "'self' data: https:";
-    const cspContent = `default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com https://cdn.jsdelivr.net; font-src 'self' https: data:; img-src ${imgSrc}; connect-src ${connectSrc}; frame-src 'none'; object-src 'none'; base-uri 'self'`;
+    const cspContent = `default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https: data:; img-src ${imgSrc}; connect-src ${connectSrc}; frame-src 'none'; object-src 'none'; base-uri 'self'`;
 </script>
 
 <svelte:head>
@@ -254,39 +274,40 @@
     }).replace(/</g, '\\u003c')}</script>`}
 
     <!-- Preconnects -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link rel="preconnect" href="https://api.fontshare.com" crossorigin="anonymous" />
-    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin="anonymous" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
+    <!-- Runtime data/media origins (project telemetry + image CDN) -->
+    <link rel="preconnect" href={new URL(API_BASE_URL).origin} crossorigin="anonymous" />
+    <link rel="dns-prefetch" href="https://br-withered-term-bic6fi8a.storage.c-5.ap-southeast-1.aws.neon.tech" />
 
-    <!-- Fonts (deferred via data-async-css -> flipped to media=all in onMount) -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet"
-        media="print"
-        data-async-css
-    />
-    <link
-        href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap"
-        rel="stylesheet"
-        media="print"
-        data-async-css
-    />
+    <!-- Brand fonts are self-hosted (declared in styles.critical.css). Preload
+         the two faces used above the fold so the h1/tagline paint with the
+         final typeface instead of swapping after first paint. -->
+    <link rel="preload" as="font" type="font/woff2" href="{base}/fonts/clash-display-700.woff2" crossorigin="anonymous" />
+    <link rel="preload" as="font" type="font/woff2" href="{base}/fonts/space-grotesk-latin.woff2" crossorigin="anonymous" />
 
     <!-- Critical CSS (blocking, above-the-fold) -->
     <link rel="stylesheet" href="{base}/styles.critical.css?v={__CSS_BUILD__}" />
 
-    <!-- Full CSS — ?v busts browser cache across builds -->
-    <link rel="stylesheet" href="{base}/styles.css?v={__CSS_BUILD__}" />
-
-    <!-- Light mode CSS -->
-    <link rel="stylesheet" href="{base}/light-mode.css?v={__CSS_BUILD__}" />
-
-    <!-- Icon CDNs (below-the-fold icons, loaded non-blockingly) -->
+    <!-- Full CSS is fetched at high priority alongside the critical sheet, then
+         applied via the inline flip in app.html once parsed. -->
+    <link rel="preload" as="style" href="{base}/styles.css?v={__CSS_BUILD__}" />
     <link
         rel="stylesheet"
-        href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css"
+        href="{base}/styles.css?v={__CSS_BUILD__}"
+        media="print"
+        data-defer-css
+    />
+    <noscript>
+        <link rel="stylesheet" href="{base}/styles.css?v={__CSS_BUILD__}" />
+    </noscript>
+
+    <!-- Light mode CSS (kept blocking so light-theme users never flash dark) -->
+    <link rel="stylesheet" href="{base}/light-mode.css?v={__CSS_BUILD__}" />
+
+    <!-- Icon CSS (below-the-fold icons, loaded non-blockingly) -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.18.0/devicon.min.css"
         media="print"
         data-async-css
     />

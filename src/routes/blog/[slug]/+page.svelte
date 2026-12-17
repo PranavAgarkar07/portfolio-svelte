@@ -3,8 +3,10 @@
   import { page } from '$app/stores';
   import { base } from '$app/paths';
   import { fetchBlogPostsFromApi, resolveMediaUrl } from '$lib/api/portfolio';
+  import { onIdle } from '$lib/utils/idle';
   import type { BlogPost } from '$lib/types';
-  import { renderMarkdown, readingTimeFromPost, extractHeadings } from '$lib/utils/markdown';
+  import { renderMarkdown, extractHeadings } from '$lib/utils/markdown';
+  import { readingTimeFromPost } from '$lib/utils/reading-time';
   import { formatDate } from '$lib/utils/format';
   import ImageGallery from '$lib/components/blog/ImageGallery.svelte';
   import StreamFieldRenderer from '$lib/components/cms/StreamFieldRenderer.svelte';
@@ -17,13 +19,13 @@
   let allPosts = $state<BlogPost[]>(blogData);
   let loadingPost = $state(true);
 
-  onMount(() => {
+  onMount(() => onIdle(() => {
     void fetchBlogPostsFromApi(blogData, (next) => {
       if (next.length > 0) allPosts = next;
     }).finally(() => {
       loadingPost = false;
     });
-  });
+  }, 1500));
 
   // Adjacent posts for the bottom navigation (newest → oldest ordering)
   let sortedPosts = $derived(

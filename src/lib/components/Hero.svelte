@@ -84,6 +84,12 @@
     });
 </script>
 
+<svelte:head>
+    <!-- LCP: the portrait is the largest desktop paint — preload it so the
+         browser fetches it during HTML parse instead of after hydration. -->
+    <link rel="preload" as="image" href={profile.avatar} fetchpriority="high" />
+</svelte:head>
+
 <section id="hero" class="hero-section snap-section">
     <div class="hero-background-pattern" aria-hidden="true"></div>
 
@@ -156,7 +162,7 @@
         <div class="hero-right-col">
             <div class="hero-avatar-card">
                 <div class="hero-avatar-frame">
-                    <img use:skeletonImage src={profile.avatar} alt={profile.name} width="280" height="280" sizes="(max-width: 600px) 280px, 280px" loading="lazy" decoding="async" />
+                    <img use:skeletonImage src={profile.avatar} alt={profile.name} width="280" height="280" sizes="(max-width: 600px) 280px, 280px" loading="eager" fetchpriority="high" decoding="async" />
                 </div>
                 <div class="hero-stats-mini" aria-label="Quick stats">
                     {#each about.stats.slice(0, 3) as stat}

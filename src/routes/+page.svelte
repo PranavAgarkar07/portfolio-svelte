@@ -1,8 +1,9 @@
 <script lang="ts">
-    import { onMount } from "svelte";
+    import { onMount, type Component } from "svelte";
     import { base } from "$app/paths";
     import { getResumeUrl } from "$lib/config";
     import { ensureGsap, motionAllowed } from "$lib/motion";
+    import { onIdle } from "$lib/utils/idle";
 
     import { portfolioData } from "$lib/data";
     import { certsData } from '$data/certs';
@@ -15,7 +16,6 @@
     import Hero from "$lib/components/Hero.svelte";
     import About from "$lib/components/About.svelte";
     import ProjectCard from "$lib/components/ProjectCard.svelte";
-    import ProjectCaseStudyModal from "$lib/components/ProjectCaseStudyModal.svelte";
     import CertificateShowcase from "$lib/components/CertificateShowcase.svelte";
 
     import Skills from "$lib/components/Skills.svelte";
@@ -42,6 +42,25 @@
     let telemetryByRepo = $state<Record<string, ProjectTelemetry>>({});
     let selectedProject = $state<PortfolioProject | null>(null);
     let certShowcase: ReturnType<typeof CertificateShowcase> | undefined = $state();
+
+    // Case-study modal is split into its own chunk: it pulls in the StreamField
+    // renderer and DOMPurify, neither of which is needed for first paint.
+    type CaseStudyModalComponent = Component<{
+        project: PortfolioProject | null;
+        telemetry: ProjectTelemetry | null;
+        onClose: () => void;
+    }>;
+    let CaseStudyModal = $state<CaseStudyModalComponent | null>(null);
+    let caseStudyModalPromise: Promise<CaseStudyModalComponent> | null = null;
+    function loadCaseStudyModal(): Promise<CaseStudyModalComponent> {
+        if (!caseStudyModalPromise) {
+            caseStudyModalPromise = import("$lib/components/ProjectCaseStudyModal.svelte").then((mod) => {
+                CaseStudyModal = mod.default as CaseStudyModalComponent;
+                return CaseStudyModal;
+            });
+        }
+        return caseStudyModalPromise;
+    }
     let emailCopied = $state(false);
     async function copyEmail() {
         try {
@@ -74,6 +93,7 @@
     }
 
     function openCaseStudy(project: PortfolioProject) {
+        void loadCaseStudyModal();
         selectedProject = project;
         const slug = project.slug || slugifyName(project.name);
         if (typeof window !== "undefined" && slug) {
@@ -114,54 +134,58 @@
             if (!window.location.hash.startsWith("#project=")) return;
             const slug = decodeURIComponent(window.location.hash.slice("#project=".length));
             const match = projects.find((p) => (p.slug || slugifyName(p.name)) === slug);
-            if (match) selectedProject = match;
+            if (match) openCaseStudy(match);
         };
         applyProjectHash();
 
-        void fetchProjectsFromApi(fallbackProjects, (next) => {
-            if (next.length > 0) {
-                projects = next;
-                applyProjectHash();
-            }
-        });
+        // Background CMS revalidation stays out of the critical path; the
+        // committed fallback data is already rendered above the fold.
+        const cancelDataIdle = onIdle(() => {
+            void fetchProjectsFromApi(fallbackProjects, (next) => {
+                if (next.length > 0) {
+                    projects = next;
+                    applyProjectHash();
+                }
+            });
 
-        void fetchProjectTelemetry((items) => {
-            const bySlug: Record<string, ProjectTelemetry> = {};
-            const byRepo: Record<string, ProjectTelemetry> = {};
-            for (const item of items) {
-                if (item.project_slug) bySlug[item.project_slug] = item;
-                const repo = repoFullNameFromUrl(item.repo_url)?.toLowerCase();
-                if (repo) byRepo[repo] = item;
-            }
-            telemetryBySlug = bySlug;
-            telemetryByRepo = byRepo;
-        }).then((ok) => {
-            if (ok) {
-                telemetryLoading = false;
-                return;
-            }
-            // Backend unreachable (e.g. offline local dev) — keep existing GitHub REST fallback.
-            const repos = [
-                ...new Set(
-                    projects.flatMap((p) =>
-                        p.links
-                            .map((l) => repoFullNameFromUrl(l.url))
-                            .filter((r): r is string => !!r)
-                    )
-                ),
-            ];
-            if (repos.length > 0) {
-                void fetchRepoStats(repos)
-                    .then((stats) => { repoStats = stats; })
-                    .finally(() => { telemetryLoading = false; });
-            } else {
-                telemetryLoading = false;
-            }
-        });
+            void fetchProjectTelemetry((items) => {
+                const bySlug: Record<string, ProjectTelemetry> = {};
+                const byRepo: Record<string, ProjectTelemetry> = {};
+                for (const item of items) {
+                    if (item.project_slug) bySlug[item.project_slug] = item;
+                    const repo = repoFullNameFromUrl(item.repo_url)?.toLowerCase();
+                    if (repo) byRepo[repo] = item;
+                }
+                telemetryBySlug = bySlug;
+                telemetryByRepo = byRepo;
+            }).then((ok) => {
+                if (ok) {
+                    telemetryLoading = false;
+                    return;
+                }
+                // Backend unreachable (e.g. offline local dev) — keep existing GitHub REST fallback.
+                const repos = [
+                    ...new Set(
+                        projects.flatMap((p) =>
+                            p.links
+                                .map((l) => repoFullNameFromUrl(l.url))
+                                .filter((r): r is string => !!r)
+                        )
+                    ),
+                ];
+                if (repos.length > 0) {
+                    void fetchRepoStats(repos)
+                        .then((stats) => { repoStats = stats; })
+                        .finally(() => { telemetryLoading = false; });
+                } else {
+                    telemetryLoading = false;
+                }
+            });
 
-        void fetchCertificationsFromApi(certsData, (next) => {
-            if (next.length > 0) certificates = next;
-        });
+            void fetchCertificationsFromApi(certsData, (next) => {
+                if (next.length > 0) certificates = next;
+            });
+        }, 1500);
 
         // F-P0-1/F-P0-2: motion + reveals load dynamically and only when
         // allowed. Content is default-visible; gsap.from() is used so a
@@ -175,12 +199,16 @@
             resizeTimer = setTimeout(refresh, 200);
         };
         let handleResize: (() => void) | null = null;
+        let cancelMotionIdle: (() => void) | null = null;
 
-        (async () => {
-            if (!motionAllowed()) return;
-            const mods = await ensureGsap();
-            if (destroyed || !mods) return;
-            const { gsap, ScrollTrigger } = mods;
+        // GSAP + ScrollTrigger are idle-loaded so their parse/registration
+        // does not compete with hydration and first paint.
+        if (motionAllowed()) {
+            cancelMotionIdle = onIdle(() => {
+                void (async () => {
+                    const mods = await ensureGsap();
+                    if (destroyed || !mods) return;
+                    const { gsap, ScrollTrigger } = mods;
 
             handleResize = onResize(() => ScrollTrigger.refresh());
             window.addEventListener("resize", handleResize);
@@ -297,14 +325,18 @@
         // 14. SAFETY — 1s only: refresh triggers so stuck reveals recover.
         // No clipPath/opacity forcing (content is default-visible).
         // ──────────────────────────────────────────────
-        setTimeout(() => {
-            if (destroyed) return;
-            try { ScrollTrigger.refresh(); } catch {}
-        }, 1000);
-        })();
+                    setTimeout(() => {
+                        if (destroyed) return;
+                        try { ScrollTrigger.refresh(); } catch {}
+                    }, 1000);
+                })();
+            }, 1500);
+        }
 
         return () => {
             destroyed = true;
+            cancelDataIdle();
+            cancelMotionIdle?.();
             if (handleResize) window.removeEventListener("resize", handleResize);
             if (resizeTimer) clearTimeout(resizeTimer);
             scrollTriggers.forEach((t) => { try { t.kill(); } catch {} });
@@ -360,11 +392,11 @@
                 <ProjectCard
                     {project}
                     index={i}
-                    eager={i === 0}
                     telemetry={telemetryFor(project)}
                     {telemetryLoading}
                     stats={statsFor(project)}
                     onOpenDetails={openCaseStudy}
+                    onPrefetchDetails={() => { void loadCaseStudyModal(); }}
                 />
             {/each}
         </div>
@@ -472,11 +504,13 @@
     </section>
 </main>
 
-<ProjectCaseStudyModal
-    project={selectedProject}
-    telemetry={selectedProject ? telemetryFor(selectedProject) : null}
-    onClose={closeCaseStudy}
-/>
+{#if selectedProject && CaseStudyModal}
+    <CaseStudyModal
+        project={selectedProject}
+        telemetry={telemetryFor(selectedProject)}
+        onClose={closeCaseStudy}
+    />
+{/if}
 
 <Footer {profile} />
 

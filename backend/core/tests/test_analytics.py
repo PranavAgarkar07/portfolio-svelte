@@ -147,6 +147,13 @@ class VisitorAnalyticsTests(APITestCase):
         self.assertEqual(visitor.country_code, "US")
         self.assertEqual(visitor.isp, "Google LLC")
 
+        # Already-resolved rows stop unless an explicit forced refresh is requested.
+        with patch("core.geoip.httpx.Client", return_value=fake_client) as mock_client:
+            self.assertFalse(lookup_and_save_ip_location(visitor.pk))
+            mock_client.assert_not_called()
+            fake_client.get.return_value = fake_resp
+            self.assertTrue(lookup_and_save_ip_location(visitor.pk, force=True))
+
     def test_backfill_visitor_locations_command_updates_pending_ips(self):
         v1 = VisitorIP.objects.create(ip_address="8.8.8.8", geo_looked_up=False)
         v2 = VisitorIP.objects.create(ip_address="1.1.1.1", geo_looked_up=True)

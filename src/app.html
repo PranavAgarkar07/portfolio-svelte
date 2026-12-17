@@ -12,6 +12,16 @@
 	<title>Pranav Agarkar | Fullstack Developer</title>
 	
 	%sveltekit.head%
+	<script>
+		// Apply the full stylesheet as soon as it is parsed. It still loads in
+		// parallel with styles.critical.css, and keeping it render-blocking
+		// avoids a late relayout (CLS) when the print media flips to all.
+		// The <noscript> link in +layout.svelte covers JS-off.
+		(function () {
+			var el = document.querySelector('link[data-defer-css]');
+			if (el) el.media = 'all';
+		})();
+	</script>
 </head>
 
 <body data-sveltekit-preload-data="hover">

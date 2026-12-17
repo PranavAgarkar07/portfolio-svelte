@@ -29,8 +29,8 @@
     --field-mark: rgba(255, 255, 255, 0.34);
 
     /* Fonts */
-    --font-heading: 'Clash Display', sans-serif;
-    --font-body: 'Space Grotesk', sans-serif;
+    --font-heading: 'Clash Display', 'Clash Display Fallback', sans-serif;
+    --font-body: 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
 
     /* Metrics */
     --nav-height: 80px;
@@ -384,6 +384,33 @@ main {
 
 section {
     scroll-margin-top: 80px;
+}
+
+/* Below-the-fold sections skip layout/paint until scrolled near the viewport.
+   Fallback heights are matched to the rendered sections per breakpoint so the
+   initial scrollbar/height stays accurate; `auto` remembers real heights after
+   first render. */
+#skills,
+#about,
+#certifications,
+#contact {
+    content-visibility: auto;
+}
+#skills { contain-intrinsic-size: auto 839px; }
+#about { contain-intrinsic-size: auto 429px; }
+#certifications { contain-intrinsic-size: auto 2027px; }
+#contact { contain-intrinsic-size: auto 753px; }
+@media (max-width: 900px) {
+    #skills { contain-intrinsic-size: auto 1392px; }
+    #about { contain-intrinsic-size: auto 736px; }
+    #certifications { contain-intrinsic-size: auto 4049px; }
+    #contact { contain-intrinsic-size: auto 1151px; }
+}
+@media (max-width: 480px) {
+    #skills { contain-intrinsic-size: auto 2303px; }
+    #about { contain-intrinsic-size: auto 952px; }
+    #certifications { contain-intrinsic-size: auto 3496px; }
+    #contact { contain-intrinsic-size: auto 1254px; }
 }
 
 /* Lightbox3 theme overrides */

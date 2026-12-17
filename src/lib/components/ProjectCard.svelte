@@ -17,6 +17,7 @@
         telemetry?: ProjectTelemetry | null;
         telemetryLoading?: boolean;
         onOpenDetails?: (project: PortfolioProject) => void;
+        onPrefetchDetails?: () => void;
     }
 
     let {
@@ -27,6 +28,7 @@
         telemetry = null,
         telemetryLoading = false,
         onOpenDetails,
+        onPrefetchDetails,
     }: Props = $props();
     let currentSlide = $state(0);
     let carousel = $state<HTMLDivElement | null>(null);
@@ -296,6 +298,8 @@
                         <button
                             type="button"
                             class="card-link card-link-details"
+                            onpointerenter={() => onPrefetchDetails?.()}
+                            onfocus={() => onPrefetchDetails?.()}
                             onclick={() => onOpenDetails?.(project)}
                         >
                             <span>Case Study</span>

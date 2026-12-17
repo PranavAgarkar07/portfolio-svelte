@@ -4,7 +4,7 @@
   import { skeletonImage } from '$lib/actions/skeletonImage';
   import type { BlogPost } from '$lib/types';
   import { formatDate } from '$lib/utils/format';
-  import { readingTimeFromPost } from '$lib/utils/markdown';
+  import { readingTimeFromPost } from '$lib/utils/reading-time';
 
   let {
     post,
