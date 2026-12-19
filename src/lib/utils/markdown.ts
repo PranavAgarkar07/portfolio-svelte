@@ -26,78 +26,279 @@ function safeImgSrc(raw: string): string {
   return '';
 }
 
-export function renderMarkdown(md: string): string {
-  let html = md.replace(/[&<>]/g, escapeHtml);
+function normalizeLineEndings(md: string): string {
+  // CMS editors on Windows frequently emit CRLF. Left as-is, it breaks every
+  // line-anchored block rule (fences, tables, headings, lists) because those
+  // match on "\n" directly.
+  return md.replace(/\r\n?/g, '\n');
+}
 
-  html = html.replace(/^```(\w*)\n([\s\S]*?)```$/gm, (_, lang, code) => {
-    const langAttr = lang ? ` class="lang-${escapeHtml(lang)}"` : '';
-    return `<pre><code${langAttr}>${code.trim()}</code></pre>`;
-  });
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
-  html = html.replace(/^> (.+)$/gm, '<blockquote><p>$1</p></blockquote>');
+function plainHeadingText(raw: string): string {
+  return raw
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/(\*\*|__|\*|~~)/g, '')
+    .replace(/\s+#+$/, '')
+    .trim();
+}
 
-  // Heading ids must match extractHeadings() so the table of contents can
-  // scroll to them. Both run the same slug rule over the raw heading text.
-  html = html.replace(/^(#{1,3}) (.+)$/gm, (_, hashes: string, text: string) => {
-    const level = hashes.length;
-    return `<h${level} id="${slugify(text)}">${text}</h${level}>`;
-  });
+/**
+ * Render inline Markdown. Code spans, images and links are stashed behind
+ * placeholders before escaping/emphasis so their contents can never be
+ * re-parsed as Markdown or injected as raw HTML.
+ */
+function renderInline(raw: string, depth = 0): string {
+  if (!raw) return '';
+  if (depth > 4) return escapeHtml(raw);
 
-  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-  html = html.replace(/~~(.+?)~~/g, '<del>$1</del>');
+  const tokens: string[] = [];
+  const stash = (html: string) => {
+    tokens.push(html);
+    return `\uE000${tokens.length - 1}\uE001`;
+  };
 
-  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt: string, src: string) => {
+  let text = raw.replace(/`([^`\n]+)`/g, (_, code: string) => stash(`<code>${escapeHtml(code)}</code>`));
+
+  text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g, (_, alt: string, src: string) => {
     const safe = safeImgSrc(src);
-    if (!safe) return escapeAttr(alt);
-    return `<img src="${safe}" alt="${escapeAttr(alt)}" loading="lazy" />`;
-  });
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text: string, href: string) => {
-    return `<a href="${safeHref(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
-  });
-
-  html = html.replace(/^---$/gm, '<hr />');
-
-  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
-  html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
-
-  const tableRegex = /^\|(.+)\|\n\|[-| :]+\|\n((?:\|.+\|\n?)*)/gm;
-  html = html.replace(tableRegex, (_, header, body) => {
-    const headers = header.split('|').map((h: string) => h.trim()).filter(Boolean);
-    const rows = body.trim().split('\n').map((row: string) =>
-      row.split('|').map((c: string) => c.trim()).filter(Boolean)
+    if (!safe) return stash(escapeHtml(alt));
+    return stash(
+      `<img src="${safe}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async" />`,
     );
-    let tbl = '<table><thead><tr>';
-    for (const h of headers) tbl += `<th>${h}</th>`;
-    tbl += '</tr></thead><tbody>';
-    for (const row of rows) {
-      if (row.length) {
-        tbl += '<tr>';
-        for (const c of row) tbl += `<td>${c}</td>`;
-        tbl += '</tr>';
-      }
-    }
-    return tbl + '</tbody></table>';
   });
 
-  html = html.replace(/\n\n/g, '</p><p>');
-  html = html.replace(/^(?!<[hublpta])/gm, '<p>');
-  html = html.replace(/(<\/p>)\s*<p>(?=<[hublpta])/g, '$1');
-  html = html.replace(/<p><\/p>/g, '');
+  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label: string, href: string) => {
+    return stash(
+      `<a href="${safeHref(href)}" target="_blank" rel="noopener noreferrer">${renderInline(label, depth + 1)}</a>`,
+    );
+  });
 
-  html = html.replace(/<blockquote>\s*<p>/g, '<blockquote><p>');
-  html = html.replace(/<\/p>\s*<\/blockquote>/g, '</p></blockquote>');
+  text = escapeHtml(text);
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/\*(?!\s)([^*\n]+?)\*/g, '<em>$1</em>');
+  text = text.replace(/~~(.+?)~~/g, '<del>$1</del>');
 
-  // Splitting on blank lines leaves a stray </p> after block elements, and the
-  // wrapper below would otherwise open a <p> in front of a heading. Both are
-  // invalid nesting, so normalise the edges before wrapping.
-  html = html.replace(/<\/(h[1-3]|ul|ol|table|blockquote|pre)><\/p>/g, '</$1>');
+  return text.replace(/\uE000(\d+)\uE001/g, (_, i: string) => tokens[Number(i)] ?? '');
+}
 
-  const opensWithBlock = /^<(h[1-3]|ul|ol|table|blockquote|pre|img|hr)\b/.test(html);
-  const closesWithBlock = /<\/(h[1-3]|ul|ol|table|blockquote|pre)>$/.test(html.trim());
+function splitTableRow(line: string): string[] {
+  let s = line.trim();
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|') && !s.endsWith('\\|')) s = s.slice(0, -1);
 
-  return sanitizeHtml(`${opensWithBlock ? '' : '<p>'}${html}${closesWithBlock ? '' : '</p>'}`);
+  const cells: string[] = [];
+  let cell = '';
+  let inCode = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '\\' && s[i + 1] === '|') {
+      cell += '|';
+      i++;
+      continue;
+    }
+    if (ch === '`') inCode = !inCode;
+    if (ch === '|' && !inCode) {
+      cells.push(cell.trim());
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+function isTableDelimiter(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed || !/^[\s|:-]+$/.test(trimmed) || !trimmed.includes('-')) return false;
+  const cells = splitTableRow(trimmed);
+  return cells.length > 0 && cells.every((cell) => /^:?-{1,}:?$/.test(cell.replace(/\s+/g, '')));
+}
+
+function tableAlign(cell: string): '' | 'left' | 'center' | 'right' {
+  const compact = cell.replace(/\s+/g, '');
+  const left = compact.startsWith(':');
+  const right = compact.endsWith(':');
+  if (left && right) return 'center';
+  if (right) return 'right';
+  if (left) return 'left';
+  return '';
+}
+
+function alignAttr(align: '' | 'left' | 'center' | 'right'): string {
+  return align ? ` style="text-align:${align}"` : '';
+}
+
+function renderBlocks(md: string): string {
+  const lines = md.split('\n');
+  const out: string[] = [];
+  let i = 0;
+
+  const isTableStart = (idx: number): boolean => {
+    if (idx + 1 >= lines.length) return false;
+    const head = lines[idx].trim();
+    if (!head.includes('|')) return false;
+    return isTableDelimiter(lines[idx + 1]);
+  };
+
+  const isListStart = (line: string): boolean => /^ {0,3}(?:[-*+]|\d+[.)])\s+/.test(line);
+
+  const startsBlock = (idx: number): boolean => {
+    const line = lines[idx];
+    if (/^ {0,3}(`{3,}|~{3,})/.test(line)) return true;
+    if (/^ {0,3}#{1,6}\s+/.test(line)) return true;
+    if (/^ {0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) return true;
+    if (isListStart(line)) return true;
+    if (/^ {0,3}>/.test(line)) return true;
+    if (isTableStart(idx)) return true;
+    return false;
+  };
+
+  while (i < lines.length) {
+    const line = lines[i];
+    if (line.trim() === '') {
+      i++;
+      continue;
+    }
+
+    // ── Fenced code block ──
+    const fence = line.match(/^ {0,3}(`{3,}|~{3,})\s*([\w+#.-]*)/);
+    if (fence) {
+      const marker = fence[1];
+      const fenceChar = marker[0];
+      const fenceLen = marker.length;
+      const lang = fence[2] || '';
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length) {
+        const closeMatch = lines[i].match(/^ {0,3}(`{3,}|~{3,})\s*$/);
+        if (
+          closeMatch &&
+          closeMatch[1][0] === fenceChar &&
+          closeMatch[1].length >= fenceLen
+        ) {
+          i++;
+          break;
+        }
+        codeLines.push(lines[i]);
+        i++;
+      }
+      const langAttr = lang ? ` class="lang-${escapeAttr(lang)}"` : '';
+      out.push(`<pre><code${langAttr}>${escapeHtml(codeLines.join('\n'))}</code></pre>`);
+      continue;
+    }
+
+    // ── Heading ──
+    const heading = line.match(/^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+    if (heading) {
+      const level = heading[1].length;
+      const rawText = heading[2].trim();
+      const id = slugify(plainHeadingText(rawText));
+      out.push(`<h${level} id="${escapeAttr(id)}">${renderInline(rawText)}</h${level}>`);
+      i++;
+      continue;
+    }
+
+    // ── Horizontal rule ──
+    if (/^ {0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
+      out.push('<hr />');
+      i++;
+      continue;
+    }
+
+    // ── GFM table ──
+    if (isTableStart(i)) {
+      const headers = splitTableRow(lines[i]);
+      const aligns = splitTableRow(lines[i + 1]).map(tableAlign);
+      let table = '<table><thead><tr>';
+      headers.forEach((header, idx) => {
+        table += `<th${alignAttr(aligns[idx] ?? '')}>${renderInline(header)}</th>`;
+      });
+      table += '</tr></thead><tbody>';
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        const cells = splitTableRow(lines[i]);
+        if (cells.some((cell) => cell !== '')) {
+          table += '<tr>';
+          for (let c = 0; c < Math.max(headers.length, cells.length); c++) {
+            table += `<td${alignAttr(aligns[c] ?? '')}>${renderInline(cells[c] ?? '')}</td>`;
+          }
+          table += '</tr>';
+        }
+        i++;
+      }
+      table += '</tbody></table>';
+      out.push(table);
+      continue;
+    }
+
+    // ── Blockquote ──
+    if (/^ {0,3}>/.test(line)) {
+      const quoteLines: string[] = [];
+      while (i < lines.length && /^ {0,3}>/.test(lines[i])) {
+        quoteLines.push(lines[i].replace(/^ {0,3}> ?/, ''));
+        i++;
+      }
+      out.push(`<blockquote>${renderBlocks(quoteLines.join('\n'))}</blockquote>`);
+      continue;
+    }
+
+    // ── Lists ──
+    if (isListStart(line)) {
+      const ordered = /^ {0,3}\d+[.)]\s+/.test(line);
+      const itemRe = ordered ? /^ {0,3}\d+[.)]\s+(.*)$/ : /^ {0,3}[-*+]\s+(.*)$/;
+      const items: string[] = [];
+      while (i < lines.length) {
+        const current = lines[i];
+        const itemMatch = current.match(itemRe);
+        if (itemMatch) {
+          items.push(itemMatch[1]);
+          i++;
+          continue;
+        }
+        if (current.trim() === '') {
+          if (i + 1 < lines.length && itemRe.test(lines[i + 1])) {
+            i++;
+            continue;
+          }
+          break;
+        }
+        // Indented continuation of the previous item.
+        if (items.length > 0 && /^\s+\S/.test(current) && !isListStart(current)) {
+          items[items.length - 1] += ` ${current.trim()}`;
+          i++;
+          continue;
+        }
+        break;
+      }
+      const tag = ordered ? 'ol' : 'ul';
+      out.push(`<${tag}>${items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</${tag}>`);
+      continue;
+    }
+
+    // ── Paragraph ──
+    const paragraph: string[] = [];
+    while (i < lines.length && lines[i].trim() !== '') {
+      if (paragraph.length > 0 && startsBlock(i)) break;
+      paragraph.push(lines[i].trim());
+      i++;
+    }
+    out.push(`<p>${renderInline(paragraph.join('\n'))}</p>`);
+  }
+
+  return out.join('\n');
+}
+
+export function renderMarkdown(md: string): string {
+  return sanitizeHtml(renderBlocks(normalizeLineEndings(md)));
 }
 
 /**
@@ -127,22 +328,34 @@ export function sanitizeRichHtml(html: string): string {
   return sanitizeHtml(html);
 }
 
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-}
-
 export function extractHeadings(md: string): Array<{ level: number; text: string; id: string }> {
   const headings: Array<{ level: number; text: string; id: string }> = [];
-  const regex = /^(#{1,3})\s+(.+)$/gm;
-  let match;
-  while ((match = regex.exec(md)) !== null) {
-    const level = match[1].length;
-    const text = match[2].trim();
-    const id = text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    headings.push({ level, text, id });
+  const lines = normalizeLineEndings(md).split('\n');
+  let inFence = false;
+  let fenceChar = '';
+  let fenceLen = 0;
+
+  for (const line of lines) {
+    if (inFence) {
+      const closeMatch = line.match(/^ {0,3}(`{3,}|~{3,})\s*$/);
+      if (closeMatch && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLen) {
+        inFence = false;
+      }
+      continue;
+    }
+    const openMatch = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (openMatch) {
+      inFence = true;
+      fenceChar = openMatch[1][0];
+      fenceLen = openMatch[1].length;
+      continue;
+    }
+    const match = line.match(/^ {0,3}(#{1,3})\s+(.+?)\s*#*\s*$/);
+    if (match) {
+      const level = match[1].length;
+      const text = plainHeadingText(match[2].trim());
+      headings.push({ level, text, id: slugify(text) });
+    }
   }
   return headings;
 }

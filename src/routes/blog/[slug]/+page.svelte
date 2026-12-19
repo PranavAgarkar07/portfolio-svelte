@@ -93,12 +93,18 @@
     }
   };
 
-  // Inject a copy button into every code block after the content renders
+  // Inject a copy button into every code block after the content renders.
+  // markdown blocks from the CMS render through StreamFieldRenderer, so watch
+  // the post/blocks as well as the plain `rendered` HTML.
   $effect(() => {
-    if (!rendered) return;
+    void rendered;
+    void post?.slug;
+    void post?.body_blocks?.length;
+    if (!post) return;
     const pres = document.querySelectorAll<HTMLElement>('.post-content pre');
     for (const pre of pres) {
-      if (pre.querySelector('.code-copy')) continue;
+      // StreamFieldRenderer's code blocks ship their own copy control.
+      if (pre.closest('.sf-code-wrap') || pre.querySelector('.code-copy')) continue;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'code-copy';
@@ -510,6 +516,13 @@
     line-height: 1.8;
     max-width: 68ch;
   }
+  /* Wagtail markdown blocks are wrapped in StreamFieldRenderer's compact
+     .sf-prose shell; restore blog article typography inside it. */
+  .post-content :global(.streamfield .sf-prose) {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+  }
   .post-content :global(h2) {
     font-family: var(--font-heading);
     font-size: 1.6rem;
@@ -554,10 +567,12 @@
     max-width: none;
   }
   .post-content :global(pre code) {
+    display: block;
     background: none;
     padding: 0;
     font-size: 0.85rem;
     line-height: 1.65;
+    color: var(--text-primary);
   }
   .post-content :global(.code-copy) {
     position: absolute;
