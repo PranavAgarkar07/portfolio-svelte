@@ -1,6 +1,7 @@
 """Health check, anonymized resume redirect, and visitor IP analytics endpoints."""
 
 import ipaddress
+import json
 import re
 from urllib.parse import urlparse
 
@@ -15,7 +16,7 @@ from rest_framework.views import APIView
 
 from config.middleware import get_client_ip
 from core.geoip import dispatch_ip_geo_lookup
-from core.models import DailyVisit, ResumeClickStat, ResumeSettings, VisitorIP
+from core.models import BlogVisit, DailyVisit, ResumeClickStat, ResumeSettings, VisitorIP
 
 SAFE_SOURCE_RE = re.compile(r"[^a-z0-9._-]+")
 
@@ -107,6 +108,37 @@ class ResumeRedirectView(APIView):
         response = HttpResponseRedirect(doc.file.url)
         response["Cache-Control"] = "no-store"
         return response
+
+
+class BlogVisitTrackView(APIView):
+    """Record a simple blog visit beacon ({slug, source}) and return 204."""
+
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request):
+        payload = None
+        raw_body = request.body
+        if raw_body:
+            try:
+                payload = json.loads(raw_body.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                payload = None
+        if not isinstance(payload, dict):
+            payload = request.POST.dict()
+
+        slug = str(payload.get("slug") or "").strip()[:255]
+        if not slug:
+            resp = Response({"detail": "slug is required."}, status=status.HTTP_400_BAD_REQUEST)
+            resp["Cache-Control"] = "no-store"
+            return resp
+
+        source = str(payload.get("source") or "").strip()[:64] or "direct"
+        BlogVisit.objects.create(slug=slug, source=source)
+
+        resp = Response(status=status.HTTP_204_NO_CONTENT)
+        resp["Cache-Control"] = "no-store"
+        return resp
 
 
 class VisitorAnalyticsTrackView(APIView):

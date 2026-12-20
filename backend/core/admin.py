@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from core.geoip import lookup_and_save_ip_location
-from core.models import DailyVisit, ResumeClickStat, VisitorIP
+from core.models import BlogVisit, DailyVisit, ResumeClickStat, VisitorIP
 
 
 @admin.action(description="Lookup nearest location for selected IPs")
@@ -51,3 +51,11 @@ class DailyVisitAdmin(admin.ModelAdmin):
 class ResumeClickStatAdmin(admin.ModelAdmin):
     list_display = ("date", "source", "count")
     list_filter = ("date", "source")
+
+
+@admin.register(BlogVisit)
+class BlogVisitAdmin(admin.ModelAdmin):
+    list_display = ("slug", "source", "created_at")
+    list_filter = ("slug", "source")
+    search_fields = ("slug",)
+    readonly_fields = ("slug", "source", "created_at")
