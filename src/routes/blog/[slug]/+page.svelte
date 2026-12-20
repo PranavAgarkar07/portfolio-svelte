@@ -640,15 +640,26 @@
     border-top: 1px solid var(--border-color);
     margin: 2.5rem 0;
   }
-  /* Tables scroll horizontally instead of squashing on narrow screens */
+  /* Tables scroll horizontally instead of squashing on narrow screens.
+     The scroll container must wrap the table; `display:block` on the table
+     itself makes its rows shrink-wrap inside a full-width box. */
+  .post-content :global(.md-table-wrap) {
+    width: 100%;
+    max-width: 100%;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
   .post-content :global(table) {
     width: 100%;
+    min-width: 100%;
     border-collapse: collapse;
     margin: 1.5rem 0;
     font-size: 0.9rem;
     border: 1px solid var(--border-color);
-    display: block;
-    overflow-x: auto;
+  }
+  .post-content :global(.md-table-wrap table) {
+    margin: 0;
   }
   .post-content :global(th) {
     text-align: left;
@@ -663,6 +674,7 @@
   .post-content :global(td) {
     padding: 0.6rem 0.75rem;
     border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
   }
   .post-content :global(tr:last-child td) {
     border-bottom: none;

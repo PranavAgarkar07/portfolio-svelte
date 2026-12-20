@@ -236,7 +236,10 @@ function renderBlocks(md: string): string {
         i++;
       }
       table += '</tbody></table>';
-      out.push(table);
+      // The scroll container lives outside the table: display:block on a
+      // <table> breaks table layout and makes the rows shrink-wrap inside a
+      // full-width box (leaving dead space to the right).
+      out.push(`<div class="md-table-wrap">${table}</div>`);
       continue;
     }
 

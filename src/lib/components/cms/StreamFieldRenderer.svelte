@@ -300,6 +300,20 @@
     padding: 0.12rem 0.35rem;
     font-size: 0.85em;
   }
+  /* Markdown tables fill the prose column; the wrapper handles narrow screens. */
+  .sf-prose :global(.md-table-wrap) {
+    width: 100%;
+    max-width: 100%;
+    margin: 0.9rem 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sf-prose :global(.md-table-wrap table) {
+    width: 100%;
+    min-width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
 
   .sf-code-wrap {
     margin: 0;
