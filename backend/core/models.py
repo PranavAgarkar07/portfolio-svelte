@@ -26,6 +26,22 @@ class ResumeSettings(BaseGenericSetting):
         verbose_name = "Resume Settings"
 
 
+class BlogVisit(models.Model):
+    """Simple per-visit log of which platform sent a reader to a blog post."""
+
+    slug = models.CharField(max_length=255, db_index=True)
+    source = models.CharField(max_length=64, default="direct")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Blog Visit"
+        verbose_name_plural = "Blog Visits"
+
+    def __str__(self) -> str:
+        return f"{self.slug} [{self.source}]"
+
+
 class ResumeClickStat(models.Model):
     """Daily anonymized source/referrer click counts for /api/v1/resume/."""
 
